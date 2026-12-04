@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ExternalLink, Github, Layers, X } from 'lucide-react';
 import type { ProjectItem } from '../data/portfolio';
 import { formatProjectMetadata } from '../utils/portfolioLogic';
@@ -10,6 +10,8 @@ interface ProjectModalProps {
 
 export function ProjectModal({ project, onClose }: ProjectModalProps) {
   const [imgError, setImgError] = useState(false);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     setImgError(false);
@@ -17,13 +19,22 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
 
   useEffect(() => {
     if (!project) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeButtonRef.current?.focus();
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onClose();
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = prevOverflow;
+      previousFocusRef.current?.focus();
+    };
   }, [project, onClose]);
 
   if (!project) {
@@ -57,6 +68,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           </div>
 
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="Close project details"
@@ -82,7 +94,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                 {project.maskCornerWatermark && (
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute top-0 right-0 w-24 h-16 bg-[#080808]/95 blur-md"
+                    className="pointer-events-none absolute top-0 right-0 w-60 h-20 bg-[radial-gradient(ellipse_at_top_right,#0d1421_0%,#0b111c_62%,transparent_90%)]"
                   />
                 )}
               </>

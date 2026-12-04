@@ -140,37 +140,40 @@ export function HeroSection({ onHireMe }: HeroSectionProps) {
           <div className="lg:col-span-6 flex items-center justify-center">
             <div
               data-testid="hero-orbit-stage"
-              className="orbit-stage relative w-[310px] sm:w-[420px] lg:w-[490px] aspect-square flex items-center justify-center"
+              className="orbit-stage relative w-[332px] sm:w-[480px] md:w-[520px] lg:w-[464px] xl:w-[540px] aspect-square flex items-center justify-center"
             >
               {/* Warm burnt-orange glow strictly behind the character */}
               <div
                 aria-hidden="true"
-                className="absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(255,90,31,0.36)_0%,rgba(74,25,5,0.42)_44%,transparent_72%)]"
+                className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(255,90,31,0.36)_0%,rgba(74,25,5,0.42)_44%,transparent_72%)]"
               />
 
               {/* Concentric Orbital Rings behind foreground portrait */}
               <div
                 aria-hidden="true"
-                className="absolute inset-[8%] z-10 rounded-full border border-white/[0.12]"
+                className="absolute inset-[1.5%] z-10 rounded-full border border-white/[0.06]"
               />
               <div
                 aria-hidden="true"
-                className="absolute inset-[18%] z-10 rounded-full border border-white/[0.08]"
+                className="absolute inset-[6%] z-10 rounded-full border border-white/[0.12]"
               />
               <div
                 aria-hidden="true"
-                className="absolute inset-[25%] z-10 rounded-full border border-white/[0.06]"
+                className="absolute inset-[11%] z-10 rounded-full border border-white/[0.08]"
               />
 
-              {/* Foreground Central Hero Avatar */}
-              <div className="relative z-20 w-[56%] h-[56%] rounded-full overflow-hidden border border-white/[0.15] bg-[#080808] flex items-center justify-center">
+              {/* Foreground Central Hero Avatar (strict 1:1 circle, 360-372px on tablet/desktop) */}
+              <div
+                data-testid="hero-avatar-frame"
+                className="relative z-20 w-[216px] sm:w-[320px] md:w-[360px] lg:w-[320px] xl:w-[372px] aspect-square rounded-full overflow-hidden border border-white/[0.18] bg-[#080808] flex items-center justify-center shadow-[0_0_40px_rgba(0,0,0,0.65)]"
+              >
                 {!heroImgFailed ? (
                   <img
                     src={PERSONAL_INFO.heroAvatarUrl}
                     alt="Portrait of Abdullah Maruf Orewole"
                     referrerPolicy="no-referrer"
                     onError={() => setHeroImgFailed(true)}
-                    className="w-full h-full object-cover object-[58%_14%] scale-[1.12] select-none"
+                    className="w-full h-full object-cover object-[50%_20%] scale-[1.22] -translate-x-[9.5%] translate-y-[9.5%] select-none"
                   />
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center text-center p-6">
@@ -193,7 +196,7 @@ export function HeroSection({ onHireMe }: HeroSectionProps) {
                   const { leftPercent, topPercent } = computeOrbitPosition(
                     index,
                     ORBIT_BADGES.length,
-                    42
+                    44
                   );
                   return (
                     <div
@@ -207,7 +210,7 @@ export function HeroSection({ onHireMe }: HeroSectionProps) {
                       >
                         <div
                           title={label}
-                          className="orbit-badge group flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 lg:w-[52px] lg:h-[52px] rounded-2xl bg-[#101010]/90 backdrop-blur-md border border-white/[0.12] hover:border-[#FF5A1F]/60 hover:scale-[1.08] transition-[transform,border-color] duration-200 ease-out cursor-default"
+                          className="orbit-badge group flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 xl:w-[52px] xl:h-[52px] rounded-2xl bg-[#101010]/90 backdrop-blur-md border border-white/[0.12] hover:border-[#FF5A1F]/60 hover:scale-[1.08] transition-[transform,border-color] duration-200 ease-out cursor-default"
                         >
                           <div className="scale-90 sm:scale-100">
                             <Icon />

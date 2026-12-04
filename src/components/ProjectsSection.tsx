@@ -101,7 +101,7 @@ export function ProjectsSection() {
                       {project.maskCornerWatermark && (
                         <div
                           aria-hidden="true"
-                          className="pointer-events-none absolute top-0 right-0 w-24 h-16 bg-[#080808]/95 blur-md"
+                          className="pointer-events-none absolute top-0 right-0 w-60 h-20 bg-[radial-gradient(ellipse_at_top_right,#0d1421_0%,#0b111c_62%,transparent_90%)]"
                         />
                       )}
                     </>

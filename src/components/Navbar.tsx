@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FileDown, Menu, X } from 'lucide-react';
 import { NAV_LINKS, PERSONAL_INFO } from '../data/portfolio';
 
@@ -9,6 +9,17 @@ interface NavbarProps {
 
 export function Navbar({ activeSection, onNavigate }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
 
   const handleNavClick = (
     event: React.MouseEvent<HTMLAnchorElement>,
@@ -25,20 +36,20 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
 
   return (
     <header className="sticky top-0 z-40 w-full bg-[#080808]/90 backdrop-blur-md border-b border-white/[0.08]">
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center justify-between gap-4 md:gap-8">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-5 lg:px-8 h-16 md:h-20 flex items-center justify-between gap-2 md:gap-3 lg:gap-8">
         {/* Zone 1: Brand wordmark */}
         <a
           href="#home"
           onClick={(e) => handleNavClick(e, 'home')}
-          className="font-display text-xl sm:text-2xl font-extrabold tracking-[-0.03em] text-white hover:text-[#FF5A1F] transition-colors duration-150 ease-out whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] rounded-md px-1"
+          className="font-display text-lg sm:text-xl lg:text-2xl font-extrabold tracking-[-0.03em] text-white hover:text-[#FF5A1F] transition-colors duration-150 ease-out whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] rounded-md px-1"
         >
           {PERSONAL_INFO.brand}
         </a>
 
-        {/* Zone 2: Center glassmorphic pill navigation (desktop) */}
+        {/* Zone 2: Center glassmorphic pill navigation (tablet/desktop) */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-1 lg:gap-2 px-3 py-1.5 rounded-full glass-pill"
+          className="hidden md:flex items-center gap-0.5 lg:gap-2 px-1.5 lg:px-3 py-1.5 rounded-full glass-pill"
         >
           {NAV_LINKS.map((link) => {
             const isActive = activeSection === link.id;
@@ -48,7 +59,7 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
                 href={link.href}
                 onClick={(e) => handleNavClick(e, link.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors duration-150 ease-out whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] ${
+                className={`px-2 lg:px-3.5 py-1.5 rounded-full text-xs lg:text-sm font-medium transition-colors duration-150 ease-out whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] ${
                   isActive
                     ? 'text-[#FF5A1F]'
                     : 'text-[#A3A3A3] hover:text-white'
@@ -61,15 +72,15 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
         </nav>
 
         {/* Zone 3: Single Primary Action + Mobile Menu Toggle */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <a
             href={PERSONAL_INFO.resumeUrl}
             download="Abdullah_Orewole_CV.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#FF5A1F]/45 bg-transparent hover:border-[#FF5A1F] text-xs sm:text-sm font-medium text-white transition-colors duration-150 ease-out whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 lg:px-4 lg:py-2 rounded-full border border-[#FF5A1F]/45 bg-transparent hover:border-[#FF5A1F] text-xs lg:text-sm font-medium text-white transition-colors duration-150 ease-out whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
           >
-            <FileDown className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <FileDown className="w-3.5 h-3.5 lg:w-4 lg:h-4 shrink-0" aria-hidden="true" />
             <span>Download Resume</span>
           </a>
 
@@ -79,12 +90,12 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-navigation-drawer"
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/[0.12] bg-white/[0.03] text-white hover:border-[#FF5A1F]/50 transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
+            className="md:hidden inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-white/[0.12] bg-white/[0.03] text-white hover:border-[#FF5A1F]/50 transition-colors duration-150 ease-out shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
           >
             {mobileMenuOpen ? (
-              <X className="w-5 h-5" aria-hidden="true" />
+              <X className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
             ) : (
-              <Menu className="w-5 h-5" aria-hidden="true" />
+              <Menu className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
             )}
           </button>
         </div>
