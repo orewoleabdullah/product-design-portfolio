@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import {
+  AlertCircle,
   Check,
   CheckCircle2,
   Copy,
   FileDown,
   Linkedin,
+  Loader2,
   Mail,
   MapPin,
   Phone,
@@ -12,9 +14,10 @@ import {
 } from 'lucide-react';
 import { NAV_LINKS, PERSONAL_INFO } from '../data/portfolio';
 import {
-  buildMailtoHref,
+  buildFormSubmitPayload,
   type ContactFormErrors,
   type ContactFormValues,
+  FORMSUBMIT_ENDPOINT,
   validateContactForm,
 } from '../utils/portfolioLogic';
 
@@ -22,44 +25,117 @@ interface ConnectSectionProps {
   nameInputRef: React.RefObject<HTMLInputElement | null>;
 }
 
+type SubmitStatus = 'idle' | 'sending' | 'success' | 'error';
+
 const INITIAL_VALUES: ContactFormValues = {
   name: '',
   email: '',
+  subject: '',
   message: '',
+  botcheck: false,
 };
 
 export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
   const [values, setValues] = useState<ContactFormValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<ContactFormErrors>({});
-  const [submittedData, setSubmittedData] = useState<ContactFormValues | null>(
-    null
-  );
+  const [submitStatus, setSubmitStatus] = useState<SubmitStatus>('idle');
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submittedSummary, setSubmittedSummary] =
+    useState<ContactFormValues | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
+  const isSending = submitStatus === 'sending';
+
   const handleChange = (
-    field: keyof ContactFormValues,
+    field: 'name' | 'email' | 'subject' | 'message',
     nextValue: string
   ) => {
     setValues((prev) => ({ ...prev, [field]: nextValue }));
-    if (errors[field]) {
+    if (field !== 'subject' && errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
+    }
+    if (submitStatus === 'error') {
+      setSubmitStatus('idle');
+      setSubmitError(null);
     }
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSending) return;
+
     const validation = validateContactForm(values);
     if (!validation.isValid) {
       setErrors(validation.errors);
+      setSubmitError(null);
       return;
     }
+
     setErrors({});
-    setSubmittedData({
-      name: values.name.trim(),
-      email: values.email.trim(),
-      message: values.message.trim(),
-    });
-    setValues(INITIAL_VALUES);
+    setSubmitError(null);
+
+    // Silently block spam bots caught by the hidden honeypot checkbox
+    if (values.botcheck) {
+      setSubmittedSummary({
+        name: values.name.trim(),
+        email: values.email.trim(),
+        subject: values.subject?.trim(),
+        message: values.message.trim(),
+      });
+      setValues(INITIAL_VALUES);
+      setSubmitStatus('success');
+      return;
+    }
+
+    setSubmitStatus('sending');
+
+    const payload = buildFormSubmitPayload(values);
+
+    try {
+      const response = await fetch(FORMSUBMIT_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = (await response.json().catch(() => null)) as {
+        success?: boolean | string;
+        message?: string;
+      } | null;
+
+      if (
+        !response.ok ||
+        data?.success === false ||
+        data?.success === 'false'
+      ) {
+        throw new Error(
+          data?.message || 'Unable to deliver your message right now.'
+        );
+      }
+
+      setSubmittedSummary({
+        name: payload.name,
+        email: payload.email,
+        subject: payload.project_type,
+        message: payload.message,
+      });
+      setValues(INITIAL_VALUES);
+      setSubmitStatus('success');
+    } catch {
+      setSubmitStatus('error');
+      setSubmitError(
+        'We could not deliver your message automatically right now. Please try again or email me directly below.'
+      );
+    }
+  };
+
+  const handleResetForm = () => {
+    setSubmitStatus('idle');
+    setSubmitError(null);
+    setSubmittedSummary(null);
   };
 
   const handleCopyEmail = async () => {
@@ -194,43 +270,42 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
           {/* Right Column: Interactive Contact Form */}
           <div className="lg:col-span-7">
             <div className="glass-surface rounded-2xl p-6 sm:p-8">
-              {submittedData ? (
-                <div
-                  role="status"
-                  className="py-6 space-y-5"
-                >
+              {submitStatus === 'success' && submittedSummary ? (
+                <div role="status" className="py-6 space-y-5">
                   <div className="w-12 h-12 rounded-full bg-white/[0.03] border border-[#FF5A1F]/50 flex items-center justify-center text-[#FF5A1F]">
                     <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
                   </div>
 
                   <div>
                     <h3 className="font-display text-xl sm:text-2xl font-bold text-white">
-                      Message prepared for Abdullah
+                      Inquiry delivered
                     </h3>
-                    <p className="mt-2 text-sm text-[#A3A3A3] leading-relaxed">
-                      Thanks, <strong className="text-white">{submittedData.name}</strong>. Your inquiry from{' '}
-                      <span className="text-white">{submittedData.email}</span> is ready—you can launch your email client directly below or send another note.
+                    <p className="mt-2 text-sm sm:text-base text-[#A3A3A3] leading-relaxed">
+                      Message sent! Thanks for reaching out — I&apos;ll get back to you shortly.
                     </p>
                   </div>
 
-                  <div className="rounded-xl bg-white/[0.03] border border-white/[0.12] p-4 text-sm text-[#A3A3A3]">
-                    <p className="text-xs text-[#A3A3A3] mb-1">Message summary</p>
-                    <p className="leading-relaxed text-white">{submittedData.message}</p>
+                  <div className="rounded-xl bg-white/[0.03] border border-white/[0.12] p-4 space-y-2 text-sm text-[#A3A3A3]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span>
+                        From: <strong className="text-white">{submittedSummary.name}</strong> ({submittedSummary.email})
+                      </span>
+                      {submittedSummary.subject && (
+                        <span className="text-[#FF5A1F] font-medium">
+                          {submittedSummary.subject}
+                        </span>
+                      )}
+                    </div>
+                    <p className="leading-relaxed text-white pt-1 border-t border-white/[0.08]">
+                      {submittedSummary.message}
+                    </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3 pt-1">
-                    <a
-                      href={buildMailtoHref(PERSONAL_INFO.email, submittedData)}
-                      className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#FF5A1F] hover:bg-[#E04E18] text-sm font-semibold text-white transition-colors duration-150 ease-out whitespace-nowrap"
-                    >
-                      <Mail className="w-4 h-4" aria-hidden="true" />
-                      <span>Open in Email App</span>
-                    </a>
-
+                  <div className="pt-1">
                     <button
                       type="button"
-                      onClick={() => setSubmittedData(null)}
-                      className="inline-flex items-center px-5 py-2.5 rounded-full border border-white/[0.12] bg-transparent hover:border-white/40 text-sm font-medium text-white transition-colors duration-150 ease-out cursor-pointer whitespace-nowrap"
+                      onClick={handleResetForm}
+                      className="inline-flex items-center px-6 py-2.5 rounded-full bg-[#FF5A1F] hover:bg-[#E04E18] text-sm font-semibold text-white transition-colors duration-150 ease-out cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                     >
                       Send Another Message
                     </button>
@@ -238,6 +313,44 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                  {/* Hidden spam honeypot field */}
+                  <input
+                    type="checkbox"
+                    name="botcheck"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    checked={Boolean(values.botcheck)}
+                    onChange={(e) =>
+                      setValues((prev) => ({ ...prev, botcheck: e.target.checked }))
+                    }
+                    className="hidden"
+                  />
+
+                  {submitStatus === 'error' && submitError && (
+                    <div
+                      role="alert"
+                      className="rounded-xl border border-[#FF5A1F]/45 bg-[#FF5A1F]/[0.08] p-4 flex items-start gap-3 text-sm"
+                    >
+                      <AlertCircle
+                        className="w-5 h-5 text-[#FF5A1F] shrink-0 mt-0.5"
+                        aria-hidden="true"
+                      />
+                      <div className="space-y-1 text-[#A3A3A3] leading-relaxed">
+                        <p className="text-white font-medium">{submitError}</p>
+                        <p>
+                          Direct email:{' '}
+                          <a
+                            href={`mailto:${PERSONAL_INFO.email}`}
+                            className="text-[#FF5A1F] hover:underline font-medium break-all"
+                          >
+                            {PERSONAL_INFO.email}
+                          </a>
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
                       <label
@@ -252,19 +365,21 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
                         name="name"
                         type="text"
                         required
+                        disabled={isSending}
                         value={values.name}
                         onChange={(e) => handleChange('name', e.target.value)}
                         placeholder="Your full name"
                         aria-invalid={Boolean(errors.name)}
                         aria-describedby={errors.name ? 'contact-name-error' : undefined}
-                        className={`w-full rounded-xl bg-white/[0.03] border px-4 py-3 text-sm text-white placeholder:text-white/35 focus:outline-none focus:ring-2 focus:ring-[#FF5A1F] transition-colors duration-150 ease-out ${
+                        className={`w-full rounded-xl bg-white/[0.03] border px-4 py-3 text-sm text-white placeholder:text-white/35 focus:outline-none focus:ring-2 focus:ring-[#FF5A1F] transition-colors duration-150 ease-out disabled:opacity-50 disabled:cursor-not-allowed ${
                           errors.name ? 'border-[#FF5A1F]' : 'border-white/[0.12]'
                         }`}
                       />
                       {errors.name && (
                         <p
                           id="contact-name-error"
-                          className="mt-1.5 text-xs text-[#FF5A1F]"
+                          role="alert"
+                          className="mt-1.5 text-xs text-[#FF6B4A]"
                         >
                           {errors.name}
                         </p>
@@ -283,24 +398,48 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
                         name="email"
                         type="email"
                         required
+                        disabled={isSending}
                         value={values.email}
                         onChange={(e) => handleChange('email', e.target.value)}
                         placeholder="you@example.com"
                         aria-invalid={Boolean(errors.email)}
                         aria-describedby={errors.email ? 'contact-email-error' : undefined}
-                        className={`w-full rounded-xl bg-white/[0.03] border px-4 py-3 text-sm text-white placeholder:text-white/35 focus:outline-none focus:ring-2 focus:ring-[#FF5A1F] transition-colors duration-150 ease-out ${
+                        className={`w-full rounded-xl bg-white/[0.03] border px-4 py-3 text-sm text-white placeholder:text-white/35 focus:outline-none focus:ring-2 focus:ring-[#FF5A1F] transition-colors duration-150 ease-out disabled:opacity-50 disabled:cursor-not-allowed ${
                           errors.email ? 'border-[#FF5A1F]' : 'border-white/[0.12]'
                         }`}
                       />
                       {errors.email && (
                         <p
                           id="contact-email-error"
-                          className="mt-1.5 text-xs text-[#FF5A1F]"
+                          role="alert"
+                          className="mt-1.5 text-xs text-[#FF6B4A]"
                         >
                           {errors.email}
                         </p>
                       )}
                     </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="contact-subject"
+                      className="block text-sm font-medium text-white mb-2"
+                    >
+                      Project Type / Subject{' '}
+                      <span className="text-xs font-normal text-[#A3A3A3]">
+                        (Optional)
+                      </span>
+                    </label>
+                    <input
+                      id="contact-subject"
+                      name="subject"
+                      type="text"
+                      disabled={isSending}
+                      value={values.subject ?? ''}
+                      onChange={(e) => handleChange('subject', e.target.value)}
+                      placeholder="e.g., Product Design, Frontend Development, Collaboration"
+                      className="w-full rounded-xl bg-white/[0.03] border border-white/[0.12] px-4 py-3 text-sm text-white placeholder:text-white/35 focus:outline-none focus:ring-2 focus:ring-[#FF5A1F] transition-colors duration-150 ease-out disabled:opacity-50 disabled:cursor-not-allowed"
+                    />
                   </div>
 
                   <div>
@@ -315,6 +454,7 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
                       name="message"
                       rows={5}
                       required
+                      disabled={isSending}
                       value={values.message}
                       onChange={(e) => handleChange('message', e.target.value)}
                       placeholder="Tell me about your product, timeline, or opportunity..."
@@ -322,14 +462,15 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
                       aria-describedby={
                         errors.message ? 'contact-message-error' : undefined
                       }
-                      className={`w-full rounded-xl bg-white/[0.03] border px-4 py-3 text-sm text-white placeholder:text-white/35 focus:outline-none focus:ring-2 focus:ring-[#FF5A1F] transition-colors duration-150 ease-out resize-y ${
+                      className={`w-full rounded-xl bg-white/[0.03] border px-4 py-3 text-sm text-white placeholder:text-white/35 focus:outline-none focus:ring-2 focus:ring-[#FF5A1F] transition-colors duration-150 ease-out resize-y disabled:opacity-50 disabled:cursor-not-allowed ${
                         errors.message ? 'border-[#FF5A1F]' : 'border-white/[0.12]'
                       }`}
                     />
                     {errors.message && (
                       <p
                         id="contact-message-error"
-                        className="mt-1.5 text-xs text-[#FF5A1F]"
+                        role="alert"
+                        className="mt-1.5 text-xs text-[#FF6B4A]"
                       >
                         {errors.message}
                       </p>
@@ -338,15 +479,25 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
 
                   <div className="flex items-center justify-between gap-4 pt-1">
                     <p className="text-xs text-[#A3A3A3]">
-                      Replies typically within 24 hours.
+                      Delivered directly to my inbox. Replies typically within 24 hours.
                     </p>
 
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#FF5A1F] hover:bg-[#E04E18] text-sm font-semibold text-white transition-colors duration-150 ease-out whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                      disabled={isSending}
+                      className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#FF5A1F] hover:bg-[#E04E18] text-sm font-semibold text-white transition-colors duration-150 ease-out whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-65 disabled:cursor-not-allowed"
                     >
-                      <span>Send Message</span>
-                      <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      {isSending ? (
+                        <>
+                          <Loader2 className="w-4 h-4 shrink-0 animate-spin" aria-hidden="true" />
+                          <span>Sending...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Send Message</span>
+                          <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        </>
+                      )}
                     </button>
                   </div>
                 </form>

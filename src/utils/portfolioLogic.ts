@@ -3,7 +3,9 @@ import type { ProjectCategory, ProjectItem } from '../data/portfolio';
 export interface ContactFormValues {
   name: string;
   email: string;
+  subject?: string;
   message: string;
+  botcheck?: boolean;
 }
 
 export interface ContactFormErrors {
@@ -15,6 +17,20 @@ export interface ContactFormErrors {
 export interface ValidationResult {
   isValid: boolean;
   errors: ContactFormErrors;
+}
+
+export const FORMSUBMIT_ENDPOINT =
+  'https://formsubmit.co/ajax/orewoleabdullah@gmail.com';
+
+export interface FormSubmitPayload {
+  name: string;
+  email: string;
+  _replyto: string;
+  _subject: string;
+  project_type?: string;
+  message: string;
+  _honey: string;
+  _template: 'table';
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -58,6 +74,31 @@ export function validateContactForm(values: ContactFormValues): ValidationResult
     isValid: Object.keys(errors).length === 0,
     errors,
   };
+}
+
+export function buildFormSubmitPayload(
+  values: ContactFormValues
+): FormSubmitPayload {
+  const trimmedName = values.name.trim();
+  const trimmedEmail = values.email.trim();
+  const trimmedSubject = values.subject?.trim();
+  const trimmedMessage = values.message.trim();
+
+  const payload: FormSubmitPayload = {
+    name: trimmedName,
+    email: trimmedEmail,
+    _replyto: trimmedEmail,
+    _subject: `New Portfolio Inquiry from ${trimmedName}`,
+    message: trimmedMessage,
+    _honey: values.botcheck ? 'spam' : '',
+    _template: 'table',
+  };
+
+  if (trimmedSubject) {
+    payload.project_type = trimmedSubject;
+  }
+
+  return payload;
 }
 
 export function buildMailtoHref(

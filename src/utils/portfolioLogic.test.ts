@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PROJECTS } from '../data/portfolio';
 import {
+  buildFormSubmitPayload,
   buildMailtoHref,
   computeOrbitPosition,
   filterProjects,
@@ -60,6 +61,35 @@ test('validateContactForm accepts complete valid inputs', () => {
   });
   assert.equal(valid.isValid, true);
   assert.deepEqual(valid.errors, {});
+});
+
+test('buildFormSubmitPayload formats _subject, _replyto, optional project_type, and honeypot', () => {
+  const payload = buildFormSubmitPayload({
+    name: '  Tunde Adeyemi ',
+    email: ' tunde@example.com ',
+    subject: ' UI/UX Design Sprint ',
+    message: ' Looking to redesign our student fintech mobile app. ',
+    botcheck: false,
+  });
+  assert.equal(payload._subject, 'New Portfolio Inquiry from Tunde Adeyemi');
+  assert.equal(payload._replyto, 'tunde@example.com');
+  assert.equal(payload.name, 'Tunde Adeyemi');
+  assert.equal(payload.email, 'tunde@example.com');
+  assert.equal(payload.project_type, 'UI/UX Design Sprint');
+  assert.equal(
+    payload.message,
+    'Looking to redesign our student fintech mobile app.'
+  );
+  assert.equal(payload._honey, '');
+  assert.equal(payload._template, 'table');
+
+  const withoutSubject = buildFormSubmitPayload({
+    name: 'Ada',
+    email: 'ada@example.com',
+    subject: '   ',
+    message: 'Checking availability for next month.',
+  });
+  assert.equal('project_type' in withoutSubject, false);
 });
 
 test('buildMailtoHref constructs properly encoded mailto link', () => {
