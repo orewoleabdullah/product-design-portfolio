@@ -11,6 +11,7 @@ import {
   FigmaBadgeIcon,
   GitBadgeIcon,
   Html5BadgeIcon,
+  JavaBadgeIcon,
   JavaScriptBadgeIcon,
   KotlinBadgeIcon,
   PythonBadgeIcon,
@@ -27,6 +28,7 @@ const ORBIT_BADGES = [
   { id: 'javascript', label: 'JavaScript', Icon: JavaScriptBadgeIcon },
   { id: 'python', label: 'Python', Icon: PythonBadgeIcon },
   { id: 'kotlin', label: 'Kotlin', Icon: KotlinBadgeIcon },
+  { id: 'java', label: 'Java', Icon: JavaBadgeIcon },
   { id: 'git', label: 'Git', Icon: GitBadgeIcon },
 ];
 
@@ -59,7 +61,7 @@ export function HeroSection({ onHireMe }: HeroSectionProps) {
       <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
           {/* Left Column: Typography, CTAs, Divider, Achievement Card */}
-          <div className="lg:col-span-6 flex flex-col items-start text-left">
+          <div className="hero-enter lg:col-span-6 flex flex-col items-start text-left">
             <p className="text-lg sm:text-xl font-medium text-white/90 tracking-normal mb-3">
               <span>{PERSONAL_INFO.greetingPrefix} </span>
               <span className="text-[#FF5A1F] font-bold">{PERSONAL_INFO.firstName}</span>
@@ -137,7 +139,10 @@ export function HeroSection({ onHireMe }: HeroSectionProps) {
           </div>
 
           {/* Right Column: Portrait Avatar + Concentric Orbital Rings + Revolving Tech Badges */}
-          <div className="lg:col-span-6 flex items-center justify-center">
+          <div
+            style={{ animationDelay: '80ms' }}
+            className="hero-enter lg:col-span-6 flex items-center justify-center"
+          >
             <div
               data-testid="hero-orbit-stage"
               className="orbit-stage relative w-[332px] sm:w-[480px] md:w-[520px] lg:w-[464px] xl:w-[540px] aspect-square flex items-center justify-center"
@@ -210,11 +215,9 @@ export function HeroSection({ onHireMe }: HeroSectionProps) {
                       >
                         <div
                           title={label}
-                          className="orbit-badge group flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 xl:w-[52px] xl:h-[52px] rounded-2xl bg-[#101010]/90 backdrop-blur-md border border-white/[0.12] hover:border-[#FF5A1F]/60 hover:scale-[1.08] transition-[transform,border-color] duration-200 ease-out cursor-default"
+                          className="orbit-badge group flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/[0.04] backdrop-blur-md border border-white/[0.12] hover:border-[#FF5A1F]/60 hover:scale-[1.12] transition-[transform,border-color] duration-200 ease-out cursor-default"
                         >
-                          <div className="scale-90 sm:scale-100">
-                            <Icon />
-                          </div>
+                          <Icon />
                           <span className="sr-only">{label}</span>
                         </div>
                       </div>

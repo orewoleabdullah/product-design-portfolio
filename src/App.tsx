@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ConnectSection } from './components/ConnectSection';
 import { ExperienceSection } from './components/ExperienceSection';
+import { FooterSection } from './components/FooterSection';
 import { HeroSection } from './components/HeroSection';
 import { Navbar } from './components/Navbar';
+import { PhysicsPlaygroundSection } from './components/PhysicsPlaygroundSection';
 import { ProjectsSection } from './components/ProjectsSection';
 import { SkillsSection } from './components/SkillsSection';
 import { NAV_LINKS } from './data/portfolio';
@@ -12,7 +14,7 @@ export default function App() {
   const nameInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    const sectionIds = NAV_LINKS.map((link) => link.id);
+    const sectionIds = [...NAV_LINKS.map((link) => link.id), 'contact-form'];
     const elements = sectionIds
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
@@ -25,7 +27,8 @@ export default function App() {
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
         if (visible.length > 0 && visible[0].target.id) {
-          setActiveSection(visible[0].target.id);
+          const id = visible[0].target.id;
+          setActiveSection(id === 'contact-form' ? 'connect' : id);
         }
       },
       {
@@ -38,11 +41,11 @@ export default function App() {
     return () => observer.disconnect();
   }, []);
 
-  const handleHireMe = () => {
+  const handleFocusContactForm = () => {
     setActiveSection('connect');
-    const connectEl = document.getElementById('connect');
-    if (connectEl) {
-      connectEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const contactEl = document.getElementById('contact-form');
+    if (contactEl) {
+      contactEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     setTimeout(() => {
       nameInputRef.current?.focus();
@@ -54,13 +57,15 @@ export default function App() {
       <Navbar activeSection={activeSection} onNavigate={setActiveSection} />
 
       <main className="flex-1">
-        <HeroSection onHireMe={handleHireMe} />
+        <HeroSection onHireMe={handleFocusContactForm} />
         <SkillsSection />
         <ProjectsSection />
         <ExperienceSection />
+        <ConnectSection nameInputRef={nameInputRef} />
+        <PhysicsPlaygroundSection onSayHi={handleFocusContactForm} />
       </main>
 
-      <ConnectSection nameInputRef={nameInputRef} />
+      <FooterSection />
     </div>
   );
 }

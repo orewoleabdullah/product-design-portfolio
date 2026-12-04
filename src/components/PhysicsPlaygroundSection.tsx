@@ -1,0 +1,708 @@
+import React, { useEffect, useRef, useState } from 'react';
+import Matter from 'matter-js';
+import { ArrowRight } from 'lucide-react';
+import { PERSONAL_INFO } from '../data/portfolio';
+import {
+  buildPhysicsShapeDescriptors,
+  type PhysicsShapeDescriptor,
+  type PhysicsShapeFinish,
+} from '../utils/physicsShapes';
+
+interface PhysicsPlaygroundSectionProps {
+  onSayHi: () => void;
+}
+
+interface RenderBodyMeta {
+  descriptor: PhysicsShapeDescriptor;
+}
+
+interface PaletteStyle {
+  hi: string;
+  mid: string;
+  deep: string;
+  dark: string;
+  rim: string;
+  edgeHighlight: string;
+}
+
+const FINISH_STYLES: Record<PhysicsShapeFinish, PaletteStyle> = {
+  orange: {
+    hi: '#FFB69A',
+    mid: '#FF5A1F',
+    deep: '#9E2600',
+    dark: '#3D0D00',
+    rim: 'rgba(255, 198, 173, 0.58)',
+    edgeHighlight: 'rgba(255, 224, 210, 0.72)',
+  },
+  white: {
+    hi: '#FFFFFF',
+    mid: '#EBEBEB',
+    deep: '#A8A8A8',
+    dark: '#5C5C5C',
+    rim: 'rgba(255, 255, 255, 0.85)',
+    edgeHighlight: 'rgba(255, 255, 255, 0.92)',
+  },
+  silver: {
+    hi: '#F5F5F5',
+    mid: '#A3A3A3',
+    deep: '#474747',
+    dark: '#181818',
+    rim: 'rgba(255, 255, 255, 0.55)',
+    edgeHighlight: 'rgba(255, 255, 255, 0.78)',
+  },
+  obsidian: {
+    hi: '#5A5A5A',
+    mid: '#222222',
+    deep: '#101010',
+    dark: '#050505',
+    rim: 'rgba(255, 255, 255, 0.24)',
+    edgeHighlight: 'rgba(255, 255, 255, 0.36)',
+  },
+};
+
+function drawSphere(
+  ctx: CanvasRenderingContext2D,
+  radius: number,
+  style: PaletteStyle
+) {
+  const grad = ctx.createRadialGradient(
+    -radius * 0.34,
+    -radius * 0.34,
+    radius * 0.06,
+    0,
+    0,
+    radius
+  );
+  grad.addColorStop(0, style.hi);
+  grad.addColorStop(0.28, style.mid);
+  grad.addColorStop(0.76, style.deep);
+  grad.addColorStop(1, style.dark);
+
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, 0, Math.PI * 2);
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Crisp studio rim accent
+  ctx.lineWidth = 1.25;
+  ctx.strokeStyle = style.rim;
+  ctx.stroke();
+
+  // Soft glossy top-left specular dot
+  const spec = ctx.createRadialGradient(
+    -radius * 0.36,
+    -radius * 0.36,
+    0,
+    -radius * 0.36,
+    -radius * 0.36,
+    radius * 0.42
+  );
+  spec.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
+  spec.addColorStop(0.5, 'rgba(255, 255, 255, 0.12)');
+  spec.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, 0, Math.PI * 2);
+  ctx.fillStyle = spec;
+  ctx.fill();
+}
+
+function drawCube(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  style: PaletteStyle
+) {
+  const halfW = width / 2;
+  const halfH = height / 2;
+  const cornerRadius = Math.max(10, Math.round(Math.min(width, height) * 0.18));
+
+  const faceGrad = ctx.createLinearGradient(-halfW, -halfH, halfW, halfH);
+  faceGrad.addColorStop(0, style.hi);
+  faceGrad.addColorStop(0.32, style.mid);
+  faceGrad.addColorStop(0.75, style.deep);
+  faceGrad.addColorStop(1, style.dark);
+
+  ctx.beginPath();
+  ctx.roundRect(-halfW, -halfH, width, height, cornerRadius);
+  ctx.fillStyle = faceGrad;
+  ctx.fill();
+
+  // Beveled edge rim
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = style.rim;
+  ctx.stroke();
+
+  // Inner extruded bevel highlight (creates chunky 3D block feel)
+  const inset = Math.max(5, Math.round(width * 0.08));
+  const innerGrad = ctx.createLinearGradient(
+    -halfW + inset,
+    -halfH + inset,
+    halfW - inset,
+    halfH - inset
+  );
+  innerGrad.addColorStop(0, style.edgeHighlight);
+  innerGrad.addColorStop(0.45, 'rgba(255, 255, 255, 0.04)');
+  innerGrad.addColorStop(1, 'rgba(0, 0, 0, 0.25)');
+
+  ctx.beginPath();
+  ctx.roundRect(
+    -halfW + inset,
+    -halfH + inset,
+    width - inset * 2,
+    height - inset * 2,
+    Math.max(6, cornerRadius - inset * 0.7)
+  );
+  ctx.strokeStyle = innerGrad;
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
+  // Top-left corner sheen
+  const sheen = ctx.createRadialGradient(
+    -halfW * 0.52,
+    -halfH * 0.52,
+    1,
+    -halfW * 0.45,
+    -halfH * 0.45,
+    width * 0.55
+  );
+  sheen.addColorStop(0, 'rgba(255, 255, 255, 0.35)');
+  sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.beginPath();
+  ctx.roundRect(-halfW, -halfH, width, height, cornerRadius);
+  ctx.fillStyle = sheen;
+  ctx.fill();
+}
+
+function drawCapsule(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  style: PaletteStyle
+) {
+  const halfW = width / 2;
+  const halfH = height / 2;
+  const pillRadius = halfH;
+
+  // Cylindrical vertical cross-section gradient
+  const cylGrad = ctx.createLinearGradient(0, -halfH, 0, halfH);
+  cylGrad.addColorStop(0, style.hi);
+  cylGrad.addColorStop(0.28, style.mid);
+  cylGrad.addColorStop(0.75, style.deep);
+  cylGrad.addColorStop(1, style.dark);
+
+  ctx.beginPath();
+  ctx.roundRect(-halfW, -halfH, width, height, pillRadius);
+  ctx.fillStyle = cylGrad;
+  ctx.fill();
+
+  ctx.lineWidth = 1.25;
+  ctx.strokeStyle = style.rim;
+  ctx.stroke();
+
+  // Longitudinal glossy specular streak
+  const streakH = Math.max(4, height * 0.22);
+  const streakW = Math.max(16, width - height * 0.65);
+  const streakGrad = ctx.createLinearGradient(0, -halfH * 0.62, 0, -halfH * 0.62 + streakH);
+  streakGrad.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
+  streakGrad.addColorStop(1, 'rgba(255, 255, 255, 0.03)');
+
+  ctx.beginPath();
+  ctx.roundRect(-streakW / 2, -halfH * 0.64, streakW, streakH, streakH / 2);
+  ctx.fillStyle = streakGrad;
+  ctx.fill();
+}
+
+function drawTorus(
+  ctx: CanvasRenderingContext2D,
+  outerR: number,
+  style: PaletteStyle
+) {
+  const innerR = outerR * 0.44;
+  const midR = (outerR + innerR) / 2;
+
+  const ringGrad = ctx.createRadialGradient(
+    -outerR * 0.28,
+    -outerR * 0.28,
+    innerR * 0.35,
+    0,
+    0,
+    outerR
+  );
+  ringGrad.addColorStop(0, style.hi);
+  ringGrad.addColorStop(0.35, style.mid);
+  ringGrad.addColorStop(0.75, style.deep);
+  ringGrad.addColorStop(1, style.dark);
+
+  // Even-odd ring keeps inner hole genuinely transparent
+  ctx.beginPath();
+  ctx.arc(0, 0, outerR, 0, Math.PI * 2, false);
+  ctx.arc(0, 0, innerR, 0, Math.PI * 2, true);
+  ctx.fillStyle = ringGrad;
+  ctx.fill('evenodd');
+
+  // Outer specular rim
+  ctx.beginPath();
+  ctx.arc(0, 0, outerR - 0.75, 0, Math.PI * 2);
+  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = style.rim;
+  ctx.stroke();
+
+  // Inner tube highlight band (gives tubular 3D volume)
+  ctx.beginPath();
+  ctx.arc(0, 0, midR, -Math.PI * 0.9, -Math.PI * 0.08);
+  ctx.lineWidth = Math.max(3, (outerR - innerR) * 0.24);
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+  ctx.stroke();
+
+  // Inner hole shadow rim
+  ctx.beginPath();
+  ctx.arc(0, 0, innerR + 0.75, 0, Math.PI * 2);
+  ctx.lineWidth = 1.25;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+  ctx.stroke();
+}
+
+export function PhysicsPlaygroundSection({
+  onSayHi,
+}: PhysicsPlaygroundSectionProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [hasDropped, setHasDropped] = useState(false);
+  const [shapeCount, setShapeCount] = useState(14);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const canvas = canvasRef.current;
+    if (!section || !canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    const engine = Matter.Engine.create({
+      gravity: { x: 0, y: reducedMotion ? 0 : 1.05 },
+    });
+
+    const wallThickness = 120;
+    let width = Math.max(320, section.clientWidth);
+    let height = Math.max(540, section.clientHeight);
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const configureCanvasSize = () => {
+      width = Math.max(320, section.clientWidth);
+      height = Math.max(540, section.clientHeight);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+    };
+    configureCanvasSize();
+
+    // Tall side walls enclose both the drop zone above top and the floor below
+    const wallHeight = height + 1600;
+    const wallCenterY = height / 2 - 600;
+
+    let floor = Matter.Bodies.rectangle(
+      width / 2,
+      height + wallThickness / 2 - 2,
+      width + wallThickness * 2,
+      wallThickness,
+      { isStatic: true, friction: 0.4, restitution: 0.75 }
+    );
+    let leftWall = Matter.Bodies.rectangle(
+      -wallThickness / 2,
+      wallCenterY,
+      wallThickness,
+      wallHeight,
+      { isStatic: true, friction: 0.2, restitution: 0.75 }
+    );
+    let rightWall = Matter.Bodies.rectangle(
+      width + wallThickness / 2,
+      wallCenterY,
+      wallThickness,
+      wallHeight,
+      { isStatic: true, friction: 0.2, restitution: 0.75 }
+    );
+    let ceiling = Matter.Bodies.rectangle(
+      width / 2,
+      -980,
+      width + wallThickness * 2,
+      wallThickness,
+      { isStatic: true, restitution: 0.75 }
+    );
+
+    Matter.Composite.add(engine.world, [floor, leftWall, rightWall, ceiling]);
+
+    const shapeBodies: Matter.Body[] = [];
+    const bodyMetaMap = new Map<Matter.Body, RenderBodyMeta>();
+    let spawned = false;
+
+    const spawnShapes = (immediateSettle: boolean) => {
+      if (spawned) return;
+      spawned = true;
+      setHasDropped(true);
+
+      const descriptors = buildPhysicsShapeDescriptors(width, height);
+      setShapeCount(descriptors.length);
+
+      for (const desc of descriptors) {
+        const yPos = immediateSettle ? desc.settledY : desc.dropY;
+        const xPos = immediateSettle ? desc.settledX : desc.dropX;
+        let body: Matter.Body;
+
+        if (desc.kind === 'sphere' || desc.kind === 'torus') {
+          body = Matter.Bodies.circle(xPos, yPos, desc.radius, {
+            restitution: desc.restitution,
+            friction: 0.24,
+            frictionAir: 0.008,
+            density: 0.0024,
+            angle: desc.angle,
+          });
+        } else if (desc.kind === 'capsule') {
+          body = Matter.Bodies.rectangle(xPos, yPos, desc.width, desc.height, {
+            chamfer: { radius: Math.round(desc.height / 2) },
+            restitution: desc.restitution,
+            friction: 0.26,
+            frictionAir: 0.008,
+            density: 0.0022,
+            angle: desc.angle,
+          });
+        } else {
+          body = Matter.Bodies.rectangle(xPos, yPos, desc.width, desc.height, {
+            chamfer: { radius: Math.max(8, Math.round(desc.width * 0.16)) },
+            restitution: desc.restitution,
+            friction: 0.28,
+            frictionAir: 0.008,
+            density: 0.0024,
+            angle: desc.angle,
+          });
+        }
+
+        if (!immediateSettle) {
+          Matter.Body.setVelocity(body, { x: desc.vx, y: 1.5 });
+          Matter.Body.setAngularVelocity(body, desc.vx * 0.025);
+        }
+
+        bodyMetaMap.set(body, { descriptor: desc });
+        shapeBodies.push(body);
+      }
+
+      Matter.Composite.add(engine.world, shapeBodies);
+    };
+
+    // Mouse / Touch drag-and-throw constraint
+    const mouse = Matter.Mouse.create(canvas);
+    mouse.pixelRatio = dpr;
+
+    // Preserve normal page wheel scrolling over the canvas
+    const mouseEl = mouse.element as HTMLElement & {
+      removeEventListener: (
+        type: string,
+        listener: EventListenerOrEventListenerObject
+      ) => void;
+    };
+    const rawMouse = mouse as Matter.Mouse & {
+      mousewheel?: EventListener;
+    };
+    if (rawMouse.mousewheel) {
+      mouseEl.removeEventListener('wheel', rawMouse.mousewheel);
+      mouseEl.removeEventListener('mousewheel', rawMouse.mousewheel);
+      mouseEl.removeEventListener('DOMMouseScroll', rawMouse.mousewheel);
+    }
+
+    const mouseConstraint = Matter.MouseConstraint.create(engine, {
+      mouse,
+      constraint: {
+        stiffness: 0.2,
+        damping: 0.08,
+        render: { visible: false },
+      },
+    });
+    Matter.Composite.add(engine.world, mouseConstraint);
+
+    // Track pointer down vs up for click-to-jump impulse
+    let downPoint: { x: number; y: number } | null = null;
+    let grabbedBody: Matter.Body | null = null;
+
+    const getCanvasPoint = (clientX: number, clientY: number) => {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top,
+      };
+    };
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const point = getCanvasPoint(event.clientX, event.clientY);
+      downPoint = point;
+      const hits = Matter.Query.point(shapeBodies, point);
+      grabbedBody = hits[0] ?? null;
+      if (grabbedBody) {
+        canvas.style.cursor = 'grabbing';
+      }
+    };
+
+    const handlePointerMove = (event: PointerEvent) => {
+      if (grabbedBody) {
+        canvas.style.cursor = 'grabbing';
+        return;
+      }
+      const point = getCanvasPoint(event.clientX, event.clientY);
+      const hits = Matter.Query.point(shapeBodies, point);
+      canvas.style.cursor = hits.length > 0 ? 'grab' : 'default';
+    };
+
+    const handlePointerUp = (event: PointerEvent) => {
+      canvas.style.cursor = 'default';
+      if (!downPoint) {
+        grabbedBody = null;
+        return;
+      }
+      const upPoint = getCanvasPoint(event.clientX, event.clientY);
+      const dist = Math.hypot(upPoint.x - downPoint.x, upPoint.y - downPoint.y);
+
+      if (dist < 8 && !reducedMotion) {
+        const hits = Matter.Query.point(shapeBodies, upPoint);
+        const target = hits[0] ?? grabbedBody;
+        if (target) {
+          const horizontalKick = (Math.random() - 0.5) * 9;
+          Matter.Body.setVelocity(target, {
+            x: horizontalKick,
+            y: -(14 + Math.random() * 5),
+          });
+          Matter.Body.setAngularVelocity(
+            target,
+            (Math.random() - 0.5) * 0.22
+          );
+        }
+      }
+
+      downPoint = null;
+      grabbedBody = null;
+    };
+
+    canvas.addEventListener('pointerdown', handlePointerDown);
+    canvas.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+
+    // Resize sync for canvas & boundary walls
+    const handleResize = () => {
+      const prevWidth = width;
+      configureCanvasSize();
+      mouse.pixelRatio = dpr;
+
+      const nextWallCenterY = height / 2 - 600;
+      const nextWallHeight = height + 1600;
+
+      Matter.Composite.remove(engine.world, [floor, leftWall, rightWall, ceiling]);
+
+      floor = Matter.Bodies.rectangle(
+        width / 2,
+        height + wallThickness / 2 - 2,
+        width + wallThickness * 2,
+        wallThickness,
+        { isStatic: true, friction: 0.4, restitution: 0.75 }
+      );
+      leftWall = Matter.Bodies.rectangle(
+        -wallThickness / 2,
+        nextWallCenterY,
+        wallThickness,
+        nextWallHeight,
+        { isStatic: true, friction: 0.2, restitution: 0.75 }
+      );
+      rightWall = Matter.Bodies.rectangle(
+        width + wallThickness / 2,
+        nextWallCenterY,
+        wallThickness,
+        nextWallHeight,
+        { isStatic: true, friction: 0.2, restitution: 0.75 }
+      );
+      ceiling = Matter.Bodies.rectangle(
+        width / 2,
+        -980,
+        width + wallThickness * 2,
+        wallThickness,
+        { isStatic: true, restitution: 0.75 }
+      );
+      Matter.Composite.add(engine.world, [floor, leftWall, rightWall, ceiling]);
+
+      // Keep existing bodies cleanly within updated horizontal & floor bounds
+      const scaleRatio = prevWidth > 0 ? width / prevWidth : 1;
+      for (const body of shapeBodies) {
+        const meta = bodyMetaMap.get(body);
+        const pad = (meta?.descriptor.radius ?? 44) + 6;
+        const nextX = Math.max(
+          pad,
+          Math.min(width - pad, body.position.x * scaleRatio)
+        );
+        const nextY = Math.min(height - pad, body.position.y);
+        Matter.Body.setPosition(body, { x: nextX, y: nextY });
+      }
+    };
+
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(section);
+
+    // Scroll-triggered drop-in via IntersectionObserver
+    let observer: IntersectionObserver | null = null;
+    if (reducedMotion) {
+      spawnShapes(true);
+    } else if (typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              spawnShapes(false);
+              observer?.disconnect();
+              break;
+            }
+          }
+        },
+        { threshold: 0.2 }
+      );
+      observer.observe(section);
+    } else {
+      spawnShapes(false);
+    }
+
+    // Animation & high-DPI 3D canvas render loop (fixed <=16.667ms sub-steps for stable physics)
+    let rafId = 0;
+    let lastTime = performance.now();
+    let accumulator = 0;
+    const FIXED_STEP = 1000 / 60;
+
+    const renderFrame = (now: number) => {
+      const frameDelta = Math.min(now - lastTime, 50);
+      lastTime = now;
+
+      if (spawned && !reducedMotion) {
+        accumulator += frameDelta;
+        let steps = 0;
+        while (accumulator >= FIXED_STEP && steps < 3) {
+          Matter.Engine.update(engine, FIXED_STEP);
+          accumulator -= FIXED_STEP;
+          steps += 1;
+        }
+        if (steps === 3) {
+          accumulator = 0;
+        }
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      for (const body of shapeBodies) {
+        const meta = bodyMetaMap.get(body);
+        if (!meta) continue;
+        const { kind, finish, width: w, height: h, radius } = meta.descriptor;
+        const style = FINISH_STYLES[finish];
+
+        ctx.save();
+        ctx.translate(body.position.x, body.position.y);
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 8;
+
+        if (kind === 'sphere') {
+          drawSphere(ctx, radius, style);
+        } else if (kind === 'torus') {
+          drawTorus(ctx, radius, style);
+        } else if (kind === 'cube') {
+          ctx.rotate(body.angle);
+          drawCube(ctx, w, h, style);
+        } else {
+          ctx.rotate(body.angle);
+          drawCapsule(ctx, w, h, style);
+        }
+
+        ctx.restore();
+      }
+
+      rafId = requestAnimationFrame(renderFrame);
+    };
+
+    rafId = requestAnimationFrame(renderFrame);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      observer?.disconnect();
+      resizeObserver.disconnect();
+      canvas.removeEventListener('pointerdown', handlePointerDown);
+      canvas.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      Matter.Composite.clear(engine.world, false);
+      Matter.Engine.clear(engine);
+    };
+  }, []);
+
+  return (
+    <section
+      ref={sectionRef}
+      id="connect"
+      data-testid="physics-playground"
+      data-physics-dropped={hasDropped ? 'true' : 'false'}
+      data-shape-count={shapeCount}
+      aria-label="Interactive physics contact playground"
+      className="relative bg-[#080808] border-t border-white/[0.08] min-h-[85vh] flex flex-col items-center justify-center overflow-hidden py-24 sm:py-28"
+    >
+      {/* Interactive Matter.js Canvas */}
+      <canvas
+        ref={canvasRef}
+        data-testid="physics-canvas"
+        aria-label="Interactive 3D-shaded physics shapes. Grab and throw any shape or click to make it bounce."
+        className="absolute inset-0 w-full h-full z-10 block select-none touch-pan-y"
+      />
+
+      {/* Centered Editorial Headline & CTA Pills */}
+      <div className="relative z-20 mx-auto max-w-[960px] px-4 sm:px-6 text-center pointer-events-none pb-32 sm:pb-24">
+        <h2 className="font-sans text-4xl sm:text-6xl lg:text-[4.85rem] font-bold tracking-[-0.04em] leading-[1.04] [text-wrap:balance]">
+          <span className="text-white">Got a problem </span>
+          <span className="text-[#525252]">worth fixing?</span>
+        </h2>
+
+        <p className="mt-5 mx-auto max-w-md text-sm sm:text-base text-[#A3A3A3] leading-relaxed">
+          Tell me about it. Product design, frontend builds, collaborations, or just hello.
+        </p>
+
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5 pointer-events-auto">
+          <button
+            type="button"
+            onClick={onSayHi}
+            className="inline-flex items-center gap-3 pl-5 pr-2 py-2 rounded-full bg-white hover:bg-white/90 text-sm font-semibold text-[#080808] transition-colors duration-150 ease-out whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
+          >
+            <span>Say hi</span>
+            <span
+              aria-hidden="true"
+              className="w-7 h-7 rounded-full bg-[#FF5A1F] text-white flex items-center justify-center shrink-0"
+            >
+              <ArrowRight className="w-3.5 h-3.5" />
+            </span>
+          </button>
+
+          <a
+            href={`mailto:${PERSONAL_INFO.email}`}
+            className="inline-flex items-center gap-3 pl-5 pr-2 py-2 rounded-full border border-white/[0.14] bg-[#0D0D0D]/90 hover:border-[#FF5A1F]/60 text-sm font-medium text-white transition-colors duration-150 ease-out whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
+          >
+            <span>{PERSONAL_INFO.email}</span>
+            <span
+              aria-hidden="true"
+              className="w-7 h-7 rounded-full bg-[#FF5A1F] text-white flex items-center justify-center shrink-0"
+            >
+              <ArrowRight className="w-3.5 h-3.5" />
+            </span>
+          </a>
+        </div>
+
+        <p className="mt-8 text-[11px] font-medium uppercase tracking-[0.15em] text-[#737373]">
+          GRAB A SHAPE AND THROW IT
+        </p>
+      </div>
+    </section>
+  );
+}

@@ -7,6 +7,7 @@ import {
 } from '../data/portfolio';
 import { filterProjects, formatProjectMetadata } from '../utils/portfolioLogic';
 import { ProjectModal } from './ProjectModal';
+import { Reveal } from './Reveal';
 
 const CATEGORIES: ProjectCategory[] = [
   'All',
@@ -26,7 +27,10 @@ export function ProjectsSection() {
   return (
     <section id="projects" className="bg-[#080808] py-20 sm:py-24 border-t border-white/[0.08]">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+        <Reveal
+          variant="heading"
+          className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12"
+        >
           <div className="max-w-md">
             <p className="text-sm font-semibold text-[#FF5A1F] mb-2">
               Selected Work
@@ -64,20 +68,23 @@ export function ProjectsSection() {
               );
             })}
           </div>
-        </div>
+        </Reveal>
 
         {/* Project Cards Grid (2x2 balanced layout for 4 projects) */}
         <div
           data-testid="projects-grid"
           className="grid grid-cols-1 md:grid-cols-2 gap-6"
         >
-          {visibleProjects.map((project) => {
+          {visibleProjects.map((project, index) => {
             const hasImageError = Boolean(failedImages[project.id]);
             return (
-              <article
+              <Reveal
                 key={project.id}
-                className="group glass-surface rounded-2xl overflow-hidden flex flex-col"
+                variant="project"
+                delayMs={index * 100}
+                className="flex"
               >
+                <article className="group glass-surface rounded-2xl overflow-hidden flex flex-col w-full">
                 {/* Showcase Visual */}
                 <button
                   type="button"
@@ -183,7 +190,8 @@ export function ProjectsSection() {
                     )}
                   </div>
                 </div>
-              </article>
+                </article>
+              </Reveal>
             );
           })}
         </div>

@@ -12,7 +12,7 @@ import {
   Phone,
   Send,
 } from 'lucide-react';
-import { NAV_LINKS, PERSONAL_INFO } from '../data/portfolio';
+import { PERSONAL_INFO } from '../data/portfolio';
 import {
   buildFormSubmitPayload,
   type ContactFormErrors,
@@ -20,6 +20,7 @@ import {
   FORMSUBMIT_ENDPOINT,
   validateContactForm,
 } from '../utils/portfolioLogic';
+import { Reveal } from './Reveal';
 
 interface ConnectSectionProps {
   nameInputRef: React.RefObject<HTMLInputElement | null>;
@@ -151,14 +152,15 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
   };
 
   return (
-    <footer
-      id="connect"
-      className="relative bg-[#080808] border-t border-white/[0.08] pt-20 pb-12 sm:pt-24"
+    <section
+      id="contact-form"
+      aria-label="Contact form and direct details"
+      className="relative bg-[#080808] border-t border-white/[0.08] py-20 sm:py-24"
     >
       <div className="relative mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left Column: Headline & Direct Contact Details */}
-          <div className="lg:col-span-5 space-y-8">
+          <Reveal variant="left" className="lg:col-span-5 space-y-8">
             <div>
               <p className="text-sm font-semibold text-[#FF5A1F] mb-2">
                 Get in Touch
@@ -265,10 +267,10 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
                 <span>Download Full CV (PDF)</span>
               </a>
             </div>
-          </div>
+          </Reveal>
 
           {/* Right Column: Interactive Contact Form */}
-          <div className="lg:col-span-7">
+          <Reveal variant="right" className="lg:col-span-7">
             <div className="glass-surface rounded-2xl p-6 sm:p-8">
               {submitStatus === 'success' && submittedSummary ? (
                 <div role="status" className="py-6 space-y-5">
@@ -503,27 +505,9 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
                 </form>
               )}
             </div>
-          </div>
-        </div>
-
-        {/* Bottom Quiet Footer Row */}
-        <div className="mt-16 pt-8 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#A3A3A3]">
-          <p>
-            © 2026 {PERSONAL_INFO.fullName}. All rights reserved.
-          </p>
-          <div className="flex items-center gap-5">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.id}
-                href={link.href}
-                className="hover:text-white transition-colors duration-150 ease-out whitespace-nowrap"
-              >
-                {link.label}
-              </a>
-            ))}
-          </div>
+          </Reveal>
         </div>
       </div>
-    </footer>
+    </section>
   );
 }

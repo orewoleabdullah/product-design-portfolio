@@ -6,6 +6,7 @@ import {
   EDUCATION_CERTS,
   type ExperienceItem,
 } from '../data/portfolio';
+import { Reveal } from './Reveal';
 
 function ExperienceRow({ item }: { item: ExperienceItem }) {
   return (
@@ -47,7 +48,7 @@ export function ExperienceSection() {
       className="bg-[#080808] py-20 sm:py-24 border-t border-white/[0.08]"
     >
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl mb-12">
+        <Reveal variant="heading" className="max-w-2xl mb-12">
           <p className="text-sm font-semibold text-[#FF5A1F] mb-2">
             Background
           </p>
@@ -57,12 +58,12 @@ export function ExperienceSection() {
           <p className="mt-3 text-[#A3A3A3] text-base leading-relaxed">
             Campus community leadership, engineering challenge wins, and formal studies in Computer Science &amp; Mathematics at OAU.
           </p>
-        </div>
+        </Reveal>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
           {/* Left Column: Leadership + Awards & Volunteering */}
           <div className="space-y-6">
-            <div className="glass-surface rounded-2xl p-6 sm:p-7">
+            <Reveal variant="heading" className="glass-surface rounded-2xl p-6 sm:p-7">
               <div className="flex items-center gap-3 mb-5">
                 <div className="w-9 h-9 rounded-xl bg-white/[0.03] border border-white/[0.12] flex items-center justify-center text-[#FF5A1F] shrink-0">
                   <Users className="w-4 h-4" aria-hidden="true" />
@@ -73,13 +74,24 @@ export function ExperienceSection() {
               </div>
 
               <div className="divide-y divide-white/[0.08]">
-                {CAMPUS_LEADERSHIP.map((item) => (
-                  <ExperienceRow key={item.id} item={item} />
+                {CAMPUS_LEADERSHIP.map((item, idx) => (
+                  <Reveal
+                    key={item.id}
+                    variant="timeline"
+                    delayMs={idx * 75}
+                    className="py-4 first:pt-0 last:pb-0"
+                  >
+                    <ExperienceRow item={item} />
+                  </Reveal>
                 ))}
               </div>
-            </div>
+            </Reveal>
 
-            <div className="glass-surface rounded-2xl p-6 sm:p-7">
+            <Reveal
+              variant="heading"
+              delayMs={75}
+              className="glass-surface rounded-2xl p-6 sm:p-7"
+            >
               <div className="flex items-center gap-3 mb-5">
                 <div className="w-9 h-9 rounded-xl bg-white/[0.03] border border-white/[0.12] flex items-center justify-center text-[#FF5A1F] shrink-0">
                   <Award className="w-4 h-4" aria-hidden="true" />
@@ -90,15 +102,26 @@ export function ExperienceSection() {
               </div>
 
               <div className="divide-y divide-white/[0.08]">
-                {AWARDS_VOLUNTEERING.map((item) => (
-                  <ExperienceRow key={item.id} item={item} />
+                {AWARDS_VOLUNTEERING.map((item, idx) => (
+                  <Reveal
+                    key={item.id}
+                    variant="timeline"
+                    delayMs={idx * 75}
+                    className="py-4 first:pt-0 last:pb-0"
+                  >
+                    <ExperienceRow item={item} />
+                  </Reveal>
                 ))}
               </div>
-            </div>
+            </Reveal>
           </div>
 
           {/* Right Column: Education & Certifications */}
-          <div className="glass-surface rounded-2xl p-6 sm:p-7">
+          <Reveal
+            variant="heading"
+            delayMs={100}
+            className="glass-surface rounded-2xl p-6 sm:p-7"
+          >
             <div className="flex items-center gap-3 mb-5">
               <div className="w-9 h-9 rounded-xl bg-white/[0.03] border border-white/[0.12] flex items-center justify-center text-[#FF5A1F] shrink-0">
                 <GraduationCap className="w-4 h-4" aria-hidden="true" />
@@ -109,11 +132,18 @@ export function ExperienceSection() {
             </div>
 
             <div className="divide-y divide-white/[0.08]">
-              {EDUCATION_CERTS.map((item) => (
-                <ExperienceRow key={item.id} item={item} />
+              {EDUCATION_CERTS.map((item, idx) => (
+                <Reveal
+                  key={item.id}
+                  variant="timeline"
+                  delayMs={idx * 75}
+                  className="py-4 first:pt-0 last:pb-0"
+                >
+                  <ExperienceRow item={item} />
+                </Reveal>
               ))}
             </div>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

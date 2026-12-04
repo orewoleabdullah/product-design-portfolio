@@ -64,6 +64,8 @@ export const PERSONAL_INFO = {
   phoneHref: 'tel:+2349168379458',
   linkedinUrl: 'https://www.linkedin.com/in/abdullahorewole',
   linkedinLabel: 'linkedin.com/in/abdullahorewole',
+  githubUrl: 'https://github.com/orewoleabdullah',
+  githubLabel: 'github.com/orewoleabdullah',
   resumeUrl: '/assets/aistudio/Abdullah_Orewole_CV_f49e29d2.pdf',
   heroAvatarUrl: '/assets/aistudio/image_c725513c.png',
   badgePortraitUrl: '/assets/aistudio/image_c725513c.png',

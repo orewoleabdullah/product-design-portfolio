@@ -9,6 +9,7 @@ import {
   formatProjectMetadata,
   validateContactForm,
 } from './portfolioLogic';
+import { buildPhysicsShapeDescriptors } from './physicsShapes';
 
 test('filterProjects returns all projects when category is All', () => {
   const result = filterProjects(PROJECTS, 'All');
@@ -116,5 +117,44 @@ test('computeOrbitPosition places badges equidistantly along the circular ring',
     const dy = pos.topPercent - 50;
     const radius = Math.hypot(dx, dy);
     assert.ok(Math.abs(radius - 42) < 0.05);
+  }
+});
+
+test('buildPhysicsShapeDescriptors creates 14 corner-clustered glossy shapes on desktop', () => {
+  const shapes = buildPhysicsShapeDescriptors(1440, 800);
+  assert.equal(shapes.length, 14);
+
+  const kinds = new Set(shapes.map((s) => s.kind));
+  assert.deepEqual(
+    [...kinds].sort(),
+    ['capsule', 'cube', 'sphere', 'torus']
+  );
+
+  const finishes = new Set(shapes.map((s) => s.finish));
+  assert.deepEqual(
+    [...finishes].sort(),
+    ['obsidian', 'orange', 'silver', 'white']
+  );
+
+  for (const s of shapes) {
+    assert.ok(s.dropY < 0, `expected ${s.id} to start above top edge`);
+    assert.equal(s.restitution, 0.75);
+    if (s.cluster === 'left') {
+      assert.ok(s.dropX < 1440 * 0.42, `${s.id} should spawn in left cluster`);
+    } else {
+      assert.ok(s.dropX > 1440 * 0.58, `${s.id} should spawn in right cluster`);
+    }
+  }
+});
+
+test('buildPhysicsShapeDescriptors scales down cleanly and stays inside mobile bounds', () => {
+  const desktop = buildPhysicsShapeDescriptors(1440, 800);
+  const mobile = buildPhysicsShapeDescriptors(390, 700);
+  assert.ok(mobile.length >= 10 && mobile.length <= 12);
+  assert.ok(mobile[0].width < desktop[0].width);
+
+  for (const s of mobile) {
+    assert.ok(s.dropX > 0 && s.dropX < 390);
+    assert.ok(s.settledY > 0 && s.settledY < 700);
   }
 });
