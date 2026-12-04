@@ -1,0 +1,228 @@
+import React, { useState } from 'react';
+import { Award, Mail } from 'lucide-react';
+import { PERSONAL_INFO } from '../data/portfolio';
+import { computeOrbitPosition } from '../utils/portfolioLogic';
+import {
+  HeroBottomLeft3DAccent,
+  HeroTopRight3DAccent,
+} from './HeroEdgeAccents';
+import {
+  Css3BadgeIcon,
+  FigmaBadgeIcon,
+  GitBadgeIcon,
+  Html5BadgeIcon,
+  JavaScriptBadgeIcon,
+  KotlinBadgeIcon,
+  PythonBadgeIcon,
+} from './TechOrbitIcons';
+
+interface HeroSectionProps {
+  onHireMe: () => void;
+}
+
+const ORBIT_BADGES = [
+  { id: 'figma', label: 'Figma', Icon: FigmaBadgeIcon },
+  { id: 'html5', label: 'HTML5', Icon: Html5BadgeIcon },
+  { id: 'css3', label: 'CSS3', Icon: Css3BadgeIcon },
+  { id: 'javascript', label: 'JavaScript', Icon: JavaScriptBadgeIcon },
+  { id: 'python', label: 'Python', Icon: PythonBadgeIcon },
+  { id: 'kotlin', label: 'Kotlin', Icon: KotlinBadgeIcon },
+  { id: 'git', label: 'Git', Icon: GitBadgeIcon },
+];
+
+export function HeroSection({ onHireMe }: HeroSectionProps) {
+  const [heroImgFailed, setHeroImgFailed] = useState(false);
+  const [badgeImgFailed, setBadgeImgFailed] = useState(false);
+
+  return (
+    <section
+      id="home"
+      className="relative overflow-visible bg-[#080808] pt-10 pb-20 sm:pt-14 sm:pb-24 lg:pt-16 lg:pb-28"
+    >
+      {/* Clipped Hero right-side radial glow and top-right 3D edge accent */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      >
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_75%_at_76%_54%,rgba(255,90,31,0.22)_0%,rgba(74,25,5,0.44)_36%,transparent_72%)]" />
+        <HeroTopRight3DAccent
+          style={{ top: '-20px', right: '-30px' }}
+          className="select-none absolute z-[1] w-24 h-24 sm:w-44 sm:h-44 lg:w-[280px] lg:h-[280px]"
+        />
+      </div>
+
+      {/* Cross-section bottom-left 3D glossy accent bridging Hero quote card into Skills */}
+      <HeroBottomLeft3DAccent
+        className="pointer-events-none select-none absolute z-[1] -bottom-[48px] -left-[22px] w-28 h-28 sm:-bottom-[76px] sm:-left-[24px] sm:w-44 sm:h-44 lg:-bottom-[104px] lg:-left-[28px] lg:w-[265px] lg:h-[265px]"
+      />
+
+      <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+          {/* Left Column: Typography, CTAs, Divider, Achievement Card */}
+          <div className="lg:col-span-6 flex flex-col items-start text-left">
+            <p className="text-lg sm:text-xl font-medium text-white/90 tracking-normal mb-3">
+              <span>{PERSONAL_INFO.greetingPrefix} </span>
+              <span className="text-[#FF5A1F] font-bold">{PERSONAL_INFO.firstName}</span>
+            </p>
+
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-[-0.03em] leading-[1.07] text-white [text-wrap:balance] max-w-xl">
+              {PERSONAL_INFO.roleHeadline}
+            </h1>
+
+            <p className="mt-5 text-base sm:text-[17px] text-[#A3A3A3] leading-relaxed max-w-lg">
+              {PERSONAL_INFO.subheadline}
+            </p>
+
+            {/* CTA Row */}
+            <div className="mt-8 flex items-center gap-4">
+              <button
+                type="button"
+                onClick={onHireMe}
+                className="inline-flex items-center justify-center px-7 py-3 rounded-full bg-[#FF5A1F] hover:bg-[#E04E18] text-sm sm:text-base font-semibold text-white transition-colors duration-150 ease-out whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                Hire Me
+              </button>
+
+              <a
+                href={`mailto:${PERSONAL_INFO.email}`}
+                aria-label={`Email Abdullah at ${PERSONAL_INFO.email}`}
+                title={PERSONAL_INFO.email}
+                className="inline-flex items-center justify-center w-12 h-12 rounded-full border border-white/20 bg-transparent hover:border-[#FF5A1F]/50 text-white transition-colors duration-150 ease-out shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
+              >
+                <Mail className="w-5 h-5" aria-hidden="true" />
+              </a>
+            </div>
+
+            {/* Subtle horizontal divider */}
+            <div className="w-full max-w-md border-t border-white/[0.12] my-8" />
+
+            {/* Featured Achievement / Quote Card (Restrained Glassmorphic Box) */}
+            <div className="glass-surface rounded-2xl p-6 max-w-md w-full">
+              <div className="text-white mb-3" aria-hidden="true">
+                <svg viewBox="0 0 32 24" className="w-7 h-5 fill-current">
+                  <path d="M11.6 0L7.2 11.4H13V24H0V11.8L5.4 0H11.6ZM30.6 0L26.2 11.4H32V24H19V11.8L24.4 0H30.6Z" />
+                </svg>
+              </div>
+
+              <p className="text-sm sm:text-[15px] text-white/90 leading-relaxed">
+                {PERSONAL_INFO.achievementQuote}
+              </p>
+
+              <div className="mt-5 flex items-center gap-3.5">
+                <div className="w-11 h-11 rounded-full overflow-hidden border border-white/[0.12] bg-[#080808] shrink-0 flex items-center justify-center">
+                  {!badgeImgFailed ? (
+                    <img
+                      src={PERSONAL_INFO.badgePortraitUrl}
+                      alt={PERSONAL_INFO.fullName}
+                      referrerPolicy="no-referrer"
+                      onError={() => setBadgeImgFailed(true)}
+                      className="w-full h-full object-cover object-[58%_15%]"
+                    />
+                  ) : (
+                    <Award className="w-5 h-5 text-[#FF5A1F]" aria-hidden="true" />
+                  )}
+                </div>
+
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 text-sm font-semibold text-white">
+                    <Award className="w-3.5 h-3.5 text-[#FF5A1F] shrink-0" aria-hidden="true" />
+                    <span>{PERSONAL_INFO.fullName}</span>
+                  </div>
+                  <p className="text-xs text-[#A3A3A3] leading-snug mt-0.5">
+                    {PERSONAL_INFO.educationBadge}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Portrait Avatar + Concentric Orbital Rings + Revolving Tech Badges */}
+          <div className="lg:col-span-6 flex items-center justify-center">
+            <div
+              data-testid="hero-orbit-stage"
+              className="orbit-stage relative w-[310px] sm:w-[420px] lg:w-[490px] aspect-square flex items-center justify-center"
+            >
+              {/* Warm burnt-orange glow strictly behind the character */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(255,90,31,0.36)_0%,rgba(74,25,5,0.42)_44%,transparent_72%)]"
+              />
+
+              {/* Concentric Orbital Rings behind foreground portrait */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-[8%] z-10 rounded-full border border-white/[0.12]"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-[18%] z-10 rounded-full border border-white/[0.08]"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-[25%] z-10 rounded-full border border-white/[0.06]"
+              />
+
+              {/* Foreground Central Hero Avatar */}
+              <div className="relative z-20 w-[56%] h-[56%] rounded-full overflow-hidden border border-white/[0.15] bg-[#080808] flex items-center justify-center">
+                {!heroImgFailed ? (
+                  <img
+                    src={PERSONAL_INFO.heroAvatarUrl}
+                    alt="Portrait of Abdullah Maruf Orewole"
+                    referrerPolicy="no-referrer"
+                    onError={() => setHeroImgFailed(true)}
+                    className="w-full h-full object-cover object-[58%_14%] scale-[1.12] select-none"
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center text-center p-6">
+                    <span className="font-display text-4xl font-extrabold text-[#FF5A1F]">
+                      AO
+                    </span>
+                    <span className="mt-2 text-sm text-[#A3A3A3]">
+                      Product Designer &amp; Frontend Developer
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {/* Continuously Revolving Orbital Ring of Tech Stack Badges */}
+              <div
+                data-testid="hero-orbit-ring"
+                className="orbit-spin pointer-events-none absolute inset-0 z-30"
+              >
+                {ORBIT_BADGES.map(({ id, label, Icon }, index) => {
+                  const { leftPercent, topPercent } = computeOrbitPosition(
+                    index,
+                    ORBIT_BADGES.length,
+                    42
+                  );
+                  return (
+                    <div
+                      key={id}
+                      style={{ left: `${leftPercent}%`, top: `${topPercent}%` }}
+                      className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2"
+                    >
+                      <div
+                        data-testid={`orbit-badge-${id}`}
+                        className="orbit-counter-spin"
+                      >
+                        <div
+                          title={label}
+                          className="orbit-badge group flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 lg:w-[52px] lg:h-[52px] rounded-2xl bg-[#101010]/90 backdrop-blur-md border border-white/[0.12] hover:border-[#FF5A1F]/60 hover:scale-[1.08] transition-[transform,border-color] duration-200 ease-out cursor-default"
+                        >
+                          <div className="scale-90 sm:scale-100">
+                            <Icon />
+                          </div>
+                          <span className="sr-only">{label}</span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

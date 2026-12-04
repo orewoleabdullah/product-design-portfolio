@@ -1,0 +1,66 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { ConnectSection } from './components/ConnectSection';
+import { ExperienceSection } from './components/ExperienceSection';
+import { HeroSection } from './components/HeroSection';
+import { Navbar } from './components/Navbar';
+import { ProjectsSection } from './components/ProjectsSection';
+import { SkillsSection } from './components/SkillsSection';
+import { NAV_LINKS } from './data/portfolio';
+
+export default function App() {
+  const [activeSection, setActiveSection] = useState<string>('home');
+  const nameInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const sectionIds = NAV_LINKS.map((link) => link.id);
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length > 0 && visible[0].target.id) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: '-25% 0px -55% 0px',
+        threshold: [0.1, 0.3, 0.6],
+      }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  const handleHireMe = () => {
+    setActiveSection('connect');
+    const connectEl = document.getElementById('connect');
+    if (connectEl) {
+      connectEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    setTimeout(() => {
+      nameInputRef.current?.focus();
+    }, 350);
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#080808] overflow-x-clip">
+      <Navbar activeSection={activeSection} onNavigate={setActiveSection} />
+
+      <main className="flex-1">
+        <HeroSection onHireMe={handleHireMe} />
+        <SkillsSection />
+        <ProjectsSection />
+        <ExperienceSection />
+      </main>
+
+      <ConnectSection nameInputRef={nameInputRef} />
+    </div>
+  );
+}
