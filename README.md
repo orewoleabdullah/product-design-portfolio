@@ -60,3 +60,5 @@ The repository includes [`vercel.json`](./vercel.json), which configures Vercel 
 - Serve the generated `dist/` directory
 
 Import the repository into Vercel and deploy from the repository root. The Node.js requirement is declared in `package.json`; no server process or environment variables are required. The contact form uses FormSubmit as an external service and may require confirming the recipient email address on its first submission.
+
+Social preview metadata uses `https://pd-portfolio-five.vercel.app` as its canonical origin by default. Set `APP_URL` to another HTTPS origin when deploying under a custom domain. The OG image URL includes a version derived from the image contents, so replacing `public/og-image.png` automatically refreshes the social preview cache key.
