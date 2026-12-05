@@ -32,25 +32,25 @@
         background: #080808;
         overflow: hidden;
       }
-      /* Controlled burnt-orange radial glow illuminating the right side */
+      /* Controlled burnt-orange radial glow illuminating the right side behind portrait */
       .glow {
         position: absolute;
         inset: 0;
         background: radial-gradient(
-          circle 380px at 930px 320px,
-          rgba(255, 90, 31, 0.34) 0%,
-          rgba(130, 38, 6, 0.42) 34%,
-          rgba(46, 13, 2, 0.55) 56%,
-          rgba(8, 8, 8, 0) 82%
+          circle 395px at 938px 315px,
+          rgba(255, 90, 31, 0.36) 0%,
+          rgba(130, 38, 6, 0.44) 36%,
+          rgba(46, 13, 2, 0.56) 58%,
+          rgba(8, 8, 8, 0) 84%
         );
         pointer-events: none;
       }
       .top-right-chevron {
         position: absolute;
-        top: -38px;
-        right: -36px;
-        width: 215px;
-        height: 215px;
+        top: -44px;
+        right: -42px;
+        width: 200px;
+        height: 200px;
         z-index: 3;
         pointer-events: none;
       }
@@ -58,8 +58,8 @@
         position: absolute;
         bottom: -68px;
         left: -58px;
-        width: 158px;
-        height: 158px;
+        width: 156px;
+        height: 156px;
         z-index: 3;
         pointer-events: none;
       }
@@ -68,9 +68,9 @@
       .editorial {
         position: relative;
         z-index: 10;
-        width: 760px;
+        width: 670px;
         height: 630px;
-        padding: 62px 0 92px 84px;
+        padding: 62px 0 92px 68px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -93,10 +93,10 @@
       .greeting {
         font-family: 'Plus Jakarta Sans', sans-serif;
         font-weight: 600;
-        font-size: 24px;
+        font-size: 23px;
         line-height: 1.3;
         letter-spacing: -0.01em;
-        margin-bottom: 18px;
+        margin-bottom: 16px;
       }
       .greeting .muted {
         color: #a3a3a3;
@@ -107,9 +107,9 @@
       h1 {
         font-family: 'Syne', sans-serif;
         font-weight: 800;
-        font-size: 44px;
-        line-height: 1.14;
-        letter-spacing: -0.03em;
+        font-size: 34px;
+        line-height: 1.18;
+        letter-spacing: -0.028em;
       }
       h1 .primary {
         display: block;
@@ -137,13 +137,13 @@
         white-space: nowrap;
       }
 
-      /* Right concentric orbital rings & minimalist tech badges */
+      /* Right concentric orbital rings, centered portrait & circular tech badges */
       .orbit-zone {
         position: absolute;
-        top: 320px;
-        left: 930px;
-        width: 440px;
-        height: 440px;
+        top: 315px;
+        left: 938px;
+        width: 410px;
+        height: 410px;
         transform: translate(-50%, -50%);
         z-index: 5;
         pointer-events: none;
@@ -156,63 +156,82 @@
         border-radius: 9999px;
       }
       .ring-outer {
-        width: 416px;
-        height: 416px;
+        width: 404px;
+        height: 404px;
         border: 1px solid rgba(255, 255, 255, 0.08);
       }
       .ring-mid {
-        width: 312px;
-        height: 312px;
-        border: 1px solid rgba(255, 90, 31, 0.22);
+        width: 344px;
+        height: 344px;
+        border: 1px solid rgba(255, 90, 31, 0.24);
       }
       .ring-inner {
-        width: 204px;
-        height: 204px;
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        width: 280px;
+        height: 280px;
+        border: 1px solid rgba(255, 255, 255, 0.11);
       }
-      .ring-core {
-        width: 96px;
-        height: 96px;
-        border: 1px solid rgba(255, 90, 31, 0.32);
-        background: radial-gradient(
-          circle,
-          rgba(255, 90, 31, 0.18) 0%,
-          rgba(46, 13, 2, 0.1) 65%,
-          transparent 100%
-        );
+      .portrait-frame {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 240px;
+        height: 240px;
+        transform: translate(-50%, -50%);
+        border-radius: 9999px;
+        overflow: hidden;
+        background: #080808;
+        border: 1.5px solid rgba(255, 90, 31, 0.48);
+        z-index: 8;
+      }
+      .portrait-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 20%;
+        transform: translate(-10%, 10%) scale(1.25);
+        display: block;
       }
       .badge {
         position: absolute;
-        width: 64px;
-        height: 64px;
-        border-radius: 16px;
-        background: rgba(18, 12, 10, 0.88);
-        border: 1px solid rgba(255, 255, 255, 0.14);
+        width: 48px;
+        height: 48px;
+        border-radius: 9999px;
+        background: rgba(16, 12, 10, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.16);
         display: flex;
         align-items: center;
         justify-content: center;
         transform: translate(-50%, -50%);
+        z-index: 12;
       }
       .badge svg {
-        width: 32px;
-        height: 32px;
+        width: 24px;
+        height: 24px;
       }
-      /* Positioned cleanly on outer & mid orbital arcs */
+      /* Equidistant 60-deg positions along the r=172px orbital ring around (205, 205) */
       .badge-figma {
-        left: 74px;
+        left: 73px;
         top: 94px;
       }
       .badge-html {
-        left: 344px;
-        top: 84px;
+        left: 235px;
+        top: 36px;
       }
       .badge-css {
-        left: 374px;
-        top: 326px;
+        left: 367px;
+        top: 146px;
       }
       .badge-js {
-        left: 98px;
-        top: 356px;
+        left: 337px;
+        top: 316px;
+      }
+      .badge-python {
+        left: 175px;
+        top: 374px;
+      }
+      .badge-git {
+        left: 43px;
+        top: 264px;
       }
     </style>
   </head>
@@ -340,12 +359,16 @@
         <div class="pill">UI/UX Design Systems · React · JavaScript · Figma</div>
       </div>
 
-      <!-- Right Concentric Orbital Rings & Official Minimalist Tech Badges -->
+      <!-- Right Concentric Orbital Rings, Centered Portrait & Official Tech Badges -->
       <div class="orbit-zone">
         <div class="ring ring-outer"></div>
         <div class="ring ring-mid"></div>
         <div class="ring ring-inner"></div>
-        <div class="ring ring-core"></div>
+
+        <!-- Centered Circular Homepage Portrait -->
+        <div class="portrait-frame">
+          <img src="http://localhost:3000/assets/aistudio/image_c725513c.png" alt="Abdullah Maruf Orewole" />
+        </div>
 
         <!-- Figma -->
         <div class="badge badge-figma">
@@ -384,6 +407,21 @@
           <svg viewBox="0 0 32 32">
             <rect width="32" height="32" rx="5" fill="#F7DF1E" />
             <path d="M18.6 24.4c.5.9 1.2 1.6 2.5 1.6 1 0 1.7-.5 1.7-1.2 0-.9-.7-1.2-1.8-1.7l-.6-.3c-1.8-.8-3-1.7-3-3.8 0-1.9 1.4-3.3 3.7-3.3 1.6 0 2.8.6 3.6 2l-2 1.3c-.4-.8-.9-1.1-1.6-1.1-.7 0-1.2.5-1.2 1.1 0 .8.5 1.1 1.6 1.6l.6.3c2.1.9 3.3 1.8 3.3 3.9 0 2.2-1.8 3.5-4.1 3.5-2.3 0-3.8-1.1-4.5-2.6l1.8-1.3Zm-8.2.2c.4.7.8 1.3 1.7 1.3.9 0 1.4-.3 1.4-1.7v-9h2.6v9c0 2.7-1.6 4-3.9 4-2.1 0-3.3-1.1-3.9-2.4l2.1-1.2Z" fill="#111111" />
+          </svg>
+        </div>
+
+        <!-- Python -->
+        <div class="badge badge-python">
+          <svg viewBox="0 0 32 32">
+            <path d="M15.8 2.2c-6.8 0-6.4 3-6.4 3v3.1h6.5v.9H7.1S2.4 8.7 2.4 16s4.1 6.9 4.1 6.9h2.4v-3.4s-.1-4.1 4-4.1h6.3s3.8.1 3.8-3.7V6.1s.6-3.9-7.2-3.9Zm-3.6 2.2a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z" fill="#3776AB" />
+            <path d="M16.2 29.8c6.8 0 6.4-3 6.4-3v-3.1h-6.5v-.9h8.8s4.7.5 4.7-6.8-4.1-6.9-4.1-6.9h-2.4v3.4s.1 4.1-4 4.1h-6.3s-3.8-.1-3.8 3.7v5.6s-.6 3.9 7.2 3.9Zm3.6-2.2a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4Z" fill="#FFD43B" />
+          </svg>
+        </div>
+
+        <!-- Git -->
+        <div class="badge badge-git">
+          <svg viewBox="0 0 32 32">
+            <path d="M30.5 14.6L17.4 1.5a2 2 0 0 0-2.8 0l-2.7 2.7 3.4 3.4a2.4 2.4 0 0 1 3 3l3.3 3.3a2.4 2.4 0 1 1-1.4 1.4l-3.1-3.1v8.1a2.4 2.4 0 1 1-2-.1v-8.2a2.4 2.4 0 0 1-1.3-3.1L10.5 5.6 1.5 14.6a2 2 0 0 0 0 2.8l13.1 13.1a2 2 0 0 0 2.8 0l13.1-13.1a2 2 0 0 0 0-2.8Z" fill="#F05032" />
           </svg>
         </div>
       </div>

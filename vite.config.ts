@@ -1,23 +1,21 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import {createHash} from 'node:crypto';
 import fs from 'fs';
 import path from 'path';
 import {fileURLToPath} from 'url';
 import {defineConfig} from 'vite';
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
-const configuredAppUrl = process.env.APP_URL?.trim() || 'https://pd-portfolio-five.vercel.app';
+const vercelProdOrigin = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.trim().replace(/^https?:\/\//, '').replace(/\/+$/, '')}`
+  : '';
+const configuredAppUrl =
+  process.env.APP_URL?.trim() || vercelProdOrigin || 'https://pd-portfolio-five.vercel.app';
 const appUrl = new URL(configuredAppUrl);
 
 if (appUrl.protocol !== 'https:' || appUrl.pathname !== '/' || appUrl.search || appUrl.hash) {
   throw new Error('APP_URL must be an HTTPS origin without a path, query, or fragment.');
 }
-
-const socialImageVersion = createHash('sha256')
-  .update(fs.readFileSync(path.resolve(projectRoot, 'public/og-image.png')))
-  .digest('hex')
-  .slice(0, 12);
 
 export default defineConfig(() => {
   return {
@@ -27,9 +25,9 @@ export default defineConfig(() => {
       {
         name: 'resolve-og-metadata',
         transformIndexHtml(html) {
-          const socialImageUrl = `${appUrl.origin}/og-image.png?v=${socialImageVersion}`;
+          const socialImageUrl = `${appUrl.origin}/og-image.png?v=3`;
           const updatedHtml = html.replace(
-            /content="\/og-image\.png"/g,
+            /content="\/og-image\.png(?:\?[^"]*)?"/g,
             `content="${socialImageUrl}"`,
           );
           return {
