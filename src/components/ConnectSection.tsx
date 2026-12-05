@@ -5,6 +5,9 @@ import {
   CheckCircle2,
   Copy,
   FileDown,
+  Github,
+  Globe,
+  Instagram,
   Linkedin,
   Loader2,
   Mail,
@@ -178,7 +181,7 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
               kicker="GET IN TOUCH"
               whiteText="Let's build"
               mutedText="something great together."
-              copy="Open to product design collaborations, front-end engineering roles, and student startup initiatives."
+              copy="Open to product design collaborations, front-end & Android roles, and impactful student initiatives."
               headingClassName="text-3xl sm:text-4xl"
             />
 
@@ -246,19 +249,44 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
                 </div>
               </div>
 
-              <div className="flex items-start gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-white/[0.03] border border-white/[0.12] flex items-center justify-center text-[#FF5A1F] shrink-0">
-                  <Linkedin className="w-4 h-4" aria-hidden="true" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs text-[#A3A3A3]">LinkedIn</p>
+              <div className="pt-2">
+                <p className="text-xs text-[#A3A3A3] mb-3">Social &amp; Profiles</p>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <a
+                    href={PERSONAL_INFO.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-white/[0.12] bg-white/[0.02] hover:border-[#FF5A1F]/60 text-xs font-medium text-white transition-colors duration-150 ease-out whitespace-nowrap"
+                  >
+                    <Github className="w-3.5 h-3.5 text-[#FF5A1F]" aria-hidden="true" />
+                    <span>GitHub</span>
+                  </a>
                   <a
                     href={PERSONAL_INFO.linkedinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm sm:text-[15px] font-medium text-white hover:text-[#FF5A1F] transition-colors duration-150 ease-out break-all"
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-white/[0.12] bg-white/[0.02] hover:border-[#FF5A1F]/60 text-xs font-medium text-white transition-colors duration-150 ease-out whitespace-nowrap"
                   >
-                    {PERSONAL_INFO.linkedinLabel}
+                    <Linkedin className="w-3.5 h-3.5 text-[#FF5A1F]" aria-hidden="true" />
+                    <span>LinkedIn</span>
+                  </a>
+                  <a
+                    href={PERSONAL_INFO.aboutMeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-white/[0.12] bg-white/[0.02] hover:border-[#FF5A1F]/60 text-xs font-medium text-white transition-colors duration-150 ease-out whitespace-nowrap"
+                  >
+                    <Globe className="w-3.5 h-3.5 text-[#FF5A1F]" aria-hidden="true" />
+                    <span>About.me</span>
+                  </a>
+                  <a
+                    href={PERSONAL_INFO.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-white/[0.12] bg-white/[0.02] hover:border-[#FF5A1F]/60 text-xs font-medium text-white transition-colors duration-150 ease-out whitespace-nowrap"
+                  >
+                    <Instagram className="w-3.5 h-3.5 text-[#FF5A1F]" aria-hidden="true" />
+                    <span>Instagram</span>
                   </a>
                 </div>
               </div>

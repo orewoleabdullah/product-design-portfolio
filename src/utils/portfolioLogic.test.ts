@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  ACHIEVEMENT_HIGHLIGHTS,
+  COMMUNITY_LEADERSHIP,
   MARQUEE_BOTTOM_ROW_NAMES,
   MARQUEE_TOP_ROW_NAMES,
+  MORE_EXPLORATIONS,
   PROJECTS,
   SKILL_GROUPS,
 } from '../data/portfolio';
@@ -13,38 +16,62 @@ import {
   computeOrbitPosition,
   filterProjects,
   formatProjectMetadata,
+  getVisibleProjects,
   validateContactForm,
 } from './portfolioLogic';
 import { buildPhysicsShapeDescriptors } from './physicsShapes';
 
-test('filterProjects returns all projects when category is All', () => {
+test('filterProjects returns all 6 projects when category is All', () => {
   const result = filterProjects(PROJECTS, 'All');
-  assert.equal(result.length, 4);
+  assert.equal(result.length, 6);
   assert.equal(result[0].id, 'gradepoint');
 });
 
-test('filterProjects narrows down to matching category', () => {
-  const frontend = filterProjects(PROJECTS, 'Frontend Development');
-  assert.equal(frontend.length, 1);
-  assert.equal(frontend[0].id, 'gradepoint');
+test('getVisibleProjects shows 4 flagship projects by default and 6 when expanded', () => {
+  const collapsed = getVisibleProjects(PROJECTS, 'All', false);
+  assert.deepEqual(
+    collapsed.map((p) => p.id),
+    ['gradepoint', 'dhikr-counter', 'campuspath', 'kopo']
+  );
 
-  const fintech = filterProjects(PROJECTS, 'Fintech');
-  assert.equal(fintech.length, 1);
-  assert.equal(fintech[0].id, 'kopo');
+  const expanded = getVisibleProjects(PROJECTS, 'All', true);
+  assert.equal(expanded.length, 6);
+  assert.deepEqual(
+    expanded.map((p) => p.id),
+    ['gradepoint', 'dhikr-counter', 'campuspath', 'kopo', 'shopee', 'smart-trackboard']
+  );
 
-  const ecom = filterProjects(PROJECTS, 'E-Commerce');
-  assert.equal(ecom.length, 1);
-  assert.equal(ecom[0].id, 'shopee');
+  const android = getVisibleProjects(PROJECTS, 'Android', false);
+  assert.deepEqual(
+    android.map((p) => p.id),
+    ['dhikr-counter']
+  );
+});
+
+test('MORE_EXPLORATIONS features AI/ML Exploration and excludes Ilé, Konect, CampusHub, and Money Wise', () => {
+  assert.equal(MORE_EXPLORATIONS.length, 1);
+  const item = MORE_EXPLORATIONS[0];
+  assert.match(item.title, /AI\/ML Exploration/i);
+  assert.equal(item.metadata, 'Artificial Intelligence · Machine Learning');
+  assert.deepEqual(item.tags, [
+    'AI Chatbots',
+    'Computer Vision',
+    'Machine Learning',
+    'Python',
+    'IBM AI Track',
+  ]);
+  const allTitles = MORE_EXPLORATIONS.map((entry) => entry.title).join(' ');
+  assert.ok(!/ilé|konect|campushub|money wise/i.test(allTitles));
 });
 
 test('formatProjectMetadata formats clean unboxed metadata line', () => {
   assert.equal(
     formatProjectMetadata(PROJECTS[0]),
-    'Frontend Development · HTML · CSS · JavaScript'
+    'Live Project · Web Application'
   );
   assert.equal(
     formatProjectMetadata(PROJECTS[1]),
-    'Fintech · May 2026 · Figma File'
+    'Mobile Development · Android'
   );
 });
 
@@ -179,37 +206,28 @@ test('computeMagneticOffset clamps cursor pull strictly within maxOffset bounds'
   );
 });
 
-test('Languages & Development skill card aligns 100% with marquee developer tools without duplicating design tools', () => {
+test('Skill cards align with marquee, achievements include dates and exclude Aspire/TDN, and community omits removed entries', () => {
   const allMarqueeTools = [...MARQUEE_TOP_ROW_NAMES, ...MARQUEE_BOTTOM_ROW_NAMES];
   const result = checkSkillMarqueeAlignment(allMarqueeTools, SKILL_GROUPS);
 
   assert.equal(result.isAligned, true);
-  assert.deepEqual(result.missingFromDevCard, []);
-  assert.deepEqual(result.duplicatedDesignTools, []);
+  assert.deepEqual(result.missingFromSkillCards, []);
+  assert.equal(SKILL_GROUPS.length, 4);
 
-  const devGroup = SKILL_GROUPS.find((g) => g.id === 'languages-development');
-  assert.deepEqual(
-    devGroup?.items.map((item) => item.name),
-    [
-      'HTML5',
-      'CSS3',
-      'JavaScript',
-      'TypeScript',
-      'React',
-      'Tailwind CSS',
-      'Python',
-      'Kotlin',
-      'Java',
-      'Git',
-      'GitHub',
-      'Vercel',
-    ]
-  );
+  assert.equal(ACHIEVEMENT_HIGHLIGHTS.length, 3);
+  for (const achievement of ACHIEVEMENT_HIGHLIGHTS) {
+    assert.ok(achievement.date.trim().length > 0);
+    assert.ok(!/aspire|design network|tdn/i.test(achievement.title + ' ' + achievement.summary));
+  }
 
-  const designGroup = SKILL_GROUPS.find((g) => g.id === 'design-prototyping');
-  assert.deepEqual(
-    designGroup?.items.map((item) => item.name),
-    ['Figma', 'Canva']
-  );
+  assert.equal(COMMUNITY_LEADERSHIP.length, 3);
+  const gdg = COMMUNITY_LEADERSHIP.find((item) => item.id === 'gdg-oau');
+  assert.ok(gdg);
+  assert.equal(gdg.organization, 'GDG OAU');
+  assert.equal(gdg.role, 'Build With AI Volunteer (BWAI)');
+
+  const communityText = COMMUNITY_LEADERSHIP.map(
+    (item) => `${item.role} ${item.organization}`
+  ).join(' ');
+  assert.ok(!/markazud|assembly of muslim|pre-series/i.test(communityText));
 });
-

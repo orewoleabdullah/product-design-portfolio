@@ -86,7 +86,7 @@ export function HeroSection({ onHireMe }: HeroSectionProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
           {/* Left Column: Orchestrated Mask & Staggered Entrance (0ms-750ms) */}
           <div className="lg:col-span-6 flex flex-col items-start text-left">
-            <motion.p
+            <motion.div
               initial={
                 shouldReduceMotion
                   ? false
@@ -94,10 +94,35 @@ export function HeroSection({ onHireMe }: HeroSectionProps) {
               }
               animate={{ clipPath: 'inset(0 0 0% 0)', y: 0, opacity: 1 }}
               transition={{ duration: 0.46, delay: 0.08, ease: EXPO_EASE }}
-              className="text-lg sm:text-xl font-medium text-white/90 tracking-normal mb-3"
+              className="flex flex-wrap items-center gap-2.5 mb-4"
             >
-              <span>{PERSONAL_INFO.greetingPrefix} </span>
-              <span className="text-[#FF5A1F] font-bold">{PERSONAL_INFO.firstName}</span>
+              <p className="text-lg sm:text-xl font-medium text-white/90 tracking-normal">
+                <span>{PERSONAL_INFO.greetingPrefix} </span>
+                <span className="text-[#FF5A1F] font-bold">
+                  {PERSONAL_INFO.firstName}
+                </span>
+              </p>
+              <span
+                data-testid="hero-oriondev-badge"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-white/[0.12] bg-white/[0.03] text-xs font-medium text-[#A3A3A3] whitespace-nowrap"
+              >
+                <span className="text-white font-semibold">
+                  {PERSONAL_INFO.studioName}
+                </span>
+                <span aria-hidden="true" className="text-[#FF5A1F]">
+                  ·
+                </span>
+                <span>{PERSONAL_INFO.philosophyTagline}</span>
+              </span>
+            </motion.div>
+
+            <motion.p
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.42, delay: 0.12, ease: EXPO_EASE }}
+              className="section-kicker mb-3 text-[#A3A3A3]"
+            >
+              Product Designer · Frontend Developer · {PERSONAL_INFO.studioName}
             </motion.p>
 
             <motion.h1
@@ -108,9 +133,12 @@ export function HeroSection({ onHireMe }: HeroSectionProps) {
               }
               animate={{ clipPath: 'inset(0 0 0% 0)', y: 0, opacity: 1 }}
               transition={{ duration: 0.54, delay: 0.17, ease: EXPO_EASE }}
-              className="font-display text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-[-0.03em] leading-[1.07] text-white [text-wrap:balance] max-w-xl"
+              className="font-display text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-[-0.03em] leading-[1.08] max-w-xl"
             >
-              {PERSONAL_INFO.roleHeadline}
+              <span className="block text-white">{PERSONAL_INFO.roleWhite}</span>
+              <span className="block section-heading-muted">
+                {PERSONAL_INFO.roleMuted}
+              </span>
             </motion.h1>
 
             <motion.div

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { MotionConfig } from 'motion/react';
+import { AboutSection } from './components/AboutSection';
 import { ConnectSection } from './components/ConnectSection';
 import { CursorDrawTrack } from './components/CursorDrawTrack';
 import { CustomCursor } from './components/CustomCursor';
@@ -20,7 +21,11 @@ export default function App() {
   const nameInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    const sectionIds = [...NAV_LINKS.map((link) => link.id), 'contact-form'];
+    const sectionIds = [
+      ...NAV_LINKS.map((link) => link.id),
+      'about',
+      'contact-form',
+    ];
     const elements = sectionIds
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
@@ -34,7 +39,13 @@ export default function App() {
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
         if (visible.length > 0 && visible[0].target.id) {
           const id = visible[0].target.id;
-          setActiveSection(id === 'contact-form' ? 'connect' : id);
+          if (id === 'contact-form') {
+            setActiveSection('connect');
+          } else if (id === 'about') {
+            setActiveSection('home');
+          } else {
+            setActiveSection(id);
+          }
         }
       },
       {
@@ -67,6 +78,7 @@ export default function App() {
 
         <main className="flex-1">
           <HeroSection onHireMe={handleFocusContactForm} />
+          <AboutSection />
           <SkillsSection />
           <ToolTicker />
           <ProjectsSection />

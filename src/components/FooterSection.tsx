@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Github, Linkedin, Mail } from 'lucide-react';
+import { Github, Globe, Instagram, Linkedin, Mail } from 'lucide-react';
 import { NAV_LINKS, PERSONAL_INFO, PROJECTS } from '../data/portfolio';
 
 const WORDMARK_LETTERS = ['a', 'b', 'd', 'u', 'l', 'l', 'a', 'h'] as const;
 
 export function FooterSection() {
   const [activeTapIndex, setActiveTapIndex] = useState<number | null>(null);
+  const flagshipProjects = PROJECTS.filter((project) => project.featured);
 
   const handleTapLetter = (index: number) => {
     setActiveTapIndex(index);
@@ -28,11 +29,18 @@ export function FooterSection() {
               {PERSONAL_INFO.brand}
             </a>
             <p className="max-w-sm text-sm text-[#A3A3A3] leading-relaxed">
-              Product Designer &amp; Frontend Developer building user-centered digital products.
+              Product Designer &amp; Frontend Developer crafting thoughtful digital products under{' '}
+              <span className="text-white font-medium">
+                {PERSONAL_INFO.studioName}
+              </span>
+              .
+            </p>
+            <p className="text-xs text-[#737373] tracking-wide">
+              {PERSONAL_INFO.philosophyTagline}
             </p>
           </div>
 
-          {/* Right Columns: Navigation, Selected Work, Social */}
+          {/* Right Columns: Navigation, Selected Work, Connect */}
           <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8 text-sm">
             <div className="space-y-3">
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#737373]">
@@ -51,6 +59,14 @@ export function FooterSection() {
                 ))}
                 <li>
                   <a
+                    href="#about"
+                    className="hover:text-white transition-colors duration-150 ease-out whitespace-nowrap"
+                  >
+                    About
+                  </a>
+                </li>
+                <li>
+                  <a
                     href="#contact-form"
                     className="hover:text-white transition-colors duration-150 ease-out whitespace-nowrap"
                   >
@@ -65,7 +81,7 @@ export function FooterSection() {
                 Work
               </p>
               <ul className="space-y-2.5 text-[#A3A3A3]">
-                {PROJECTS.map((project) => (
+                {flagshipProjects.map((project) => (
                   <li key={project.id}>
                     <a
                       href={project.primaryUrl}
@@ -73,7 +89,7 @@ export function FooterSection() {
                       rel="noopener noreferrer"
                       className="hover:text-white transition-colors duration-150 ease-out whitespace-nowrap"
                     >
-                      {project.title}
+                      {project.title.split(' — ')[0]}
                     </a>
                   </li>
                 ))}
@@ -87,16 +103,6 @@ export function FooterSection() {
               <ul className="space-y-2.5 text-[#A3A3A3]">
                 <li>
                   <a
-                    href={PERSONAL_INFO.linkedinUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-white transition-colors duration-150 ease-out whitespace-nowrap"
-                  >
-                    LinkedIn
-                  </a>
-                </li>
-                <li>
-                  <a
                     href={PERSONAL_INFO.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -107,21 +113,40 @@ export function FooterSection() {
                 </li>
                 <li>
                   <a
-                    href={`mailto:${PERSONAL_INFO.email}`}
-                    className="hover:text-white transition-colors duration-150 ease-out whitespace-nowrap"
-                  >
-                    Email
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href={PERSONAL_INFO.resumeUrl}
-                    download="Abdullah_Orewole_CV.pdf"
+                    href={PERSONAL_INFO.linkedinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:text-white transition-colors duration-150 ease-out whitespace-nowrap"
                   >
-                    Resume (PDF)
+                    LinkedIn
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={PERSONAL_INFO.aboutMeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-white transition-colors duration-150 ease-out whitespace-nowrap"
+                  >
+                    About.me
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={PERSONAL_INFO.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-white transition-colors duration-150 ease-out whitespace-nowrap"
+                  >
+                    Instagram
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={`mailto:${PERSONAL_INFO.email}`}
+                    className="hover:text-white transition-colors duration-150 ease-out whitespace-nowrap"
+                  >
+                    Email
                   </a>
                 </li>
               </ul>
@@ -153,11 +178,31 @@ export function FooterSection() {
           </div>
         </div>
 
-        {/* Bottom Copyright & Social Icons */}
+        {/* Bottom Copyright, OrionDev Credit & Verified Social Icons */}
         <div className="mt-4 pt-6 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#A3A3A3]">
-          <p>© 2026 Abdullah Orewole. All rights reserved.</p>
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2.5 gap-y-1 text-center sm:text-left">
+            <p>© 2026 Abdullah Orewole. All rights reserved.</p>
+            <span aria-hidden="true" className="text-[#525252]">
+              ·
+            </span>
+            <p className="text-[#737373]">
+              <span className="text-[#A3A3A3] font-medium">
+                {PERSONAL_INFO.studioName}
+              </span>{' '}
+              · {PERSONAL_INFO.philosophyTagline}
+            </p>
+          </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
+            <a
+              href={PERSONAL_INFO.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub"
+              className="p-1.5 text-[#A3A3A3] hover:text-white transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] rounded-md"
+            >
+              <Github className="w-4 h-4" aria-hidden="true" />
+            </a>
             <a
               href={PERSONAL_INFO.linkedinUrl}
               target="_blank"
@@ -168,13 +213,22 @@ export function FooterSection() {
               <Linkedin className="w-4 h-4" aria-hidden="true" />
             </a>
             <a
-              href={PERSONAL_INFO.githubUrl}
+              href={PERSONAL_INFO.aboutMeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="GitHub"
+              aria-label="About.me"
               className="p-1.5 text-[#A3A3A3] hover:text-white transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] rounded-md"
             >
-              <Github className="w-4 h-4" aria-hidden="true" />
+              <Globe className="w-4 h-4" aria-hidden="true" />
+            </a>
+            <a
+              href={PERSONAL_INFO.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram"
+              className="p-1.5 text-[#A3A3A3] hover:text-white transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] rounded-md"
+            >
+              <Instagram className="w-4 h-4" aria-hidden="true" />
             </a>
             <a
               href={`mailto:${PERSONAL_INFO.email}`}

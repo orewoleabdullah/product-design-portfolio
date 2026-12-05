@@ -49,6 +49,19 @@ export function filterProjects(
   return projects.filter((project) => project.category === category);
 }
 
+export function getVisibleProjects(
+  projects: ProjectItem[],
+  category: ProjectCategory,
+  showAll: boolean
+): ProjectItem[] {
+  const filtered = filterProjects(projects, category);
+  if (category !== 'All' || showAll) {
+    return filtered;
+  }
+  const featured = filtered.filter((project) => project.featured);
+  return featured.slice(0, 4);
+}
+
 export function formatProjectMetadata(project: ProjectItem): string {
   if (project.metadataLine) {
     return project.metadataLine;
@@ -163,33 +176,23 @@ export function computeMagneticOffset(
 
 export interface SkillMarqueeAlignmentResult {
   isAligned: boolean;
-  missingFromDevCard: string[];
-  duplicatedDesignTools: string[];
+  missingFromSkillCards: string[];
 }
 
 export function checkSkillMarqueeAlignment(
   marqueeTools: readonly string[],
   skillGroups: readonly SkillGroup[]
 ): SkillMarqueeAlignmentResult {
-  const designGroup = skillGroups.find((g) => g.id === 'design-prototyping');
-  const devGroup = skillGroups.find((g) => g.id === 'languages-development');
-
-  const designSet = new Set((designGroup?.items ?? []).map((item) => item.name));
-  const devSet = new Set((devGroup?.items ?? []).map((item) => item.name));
-
-  const uniqueMarqueeTools = Array.from(new Set(marqueeTools));
-  const missingFromDevCard = uniqueMarqueeTools.filter(
-    (tool) => !designSet.has(tool) && !devSet.has(tool)
+  const allSkillNames = new Set(
+    skillGroups.flatMap((group) => group.items.map((item) => item.name))
   );
-  const duplicatedDesignTools = uniqueMarqueeTools.filter(
-    (tool) => designSet.has(tool) && devSet.has(tool)
+  const uniqueMarqueeTools = Array.from(new Set(marqueeTools));
+  const missingFromSkillCards = uniqueMarqueeTools.filter(
+    (tool) => !allSkillNames.has(tool)
   );
 
   return {
-    isAligned:
-      missingFromDevCard.length === 0 && duplicatedDesignTools.length === 0,
-    missingFromDevCard,
-    duplicatedDesignTools,
+    isAligned: missingFromSkillCards.length === 0,
+    missingFromSkillCards,
   };
 }
-

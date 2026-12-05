@@ -167,6 +167,29 @@ export function ReactMonoIcon({ className = 'h-5 w-5' }: BrandToolIconProps) {
   );
 }
 
+export function NextJsMonoIcon({ className = 'h-5 w-5' }: BrandToolIconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <circle
+        cx="12"
+        cy="12"
+        r="10"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+      />
+      <path
+        d="M8.5 16.5V7.8l8.8 10.7M15.5 7.8v5.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function TailwindMonoIcon({ className = 'h-5 w-5' }: BrandToolIconProps) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
@@ -215,22 +238,167 @@ export function CanvaMonoIcon({ className = 'h-5 w-5' }: BrandToolIconProps) {
   );
 }
 
+export function CMonoIcon({ className = 'h-5 w-5' }: BrandToolIconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path
+        d="M12 2 20.7 7v10L12 22l-8.7-5V7L12 2Z"
+        fill="currentColor"
+      />
+      <path
+        d="M14.7 14.2a3.3 3.3 0 1 1 0-4.4l2.1-1.2A5.7 5.7 0 1 0 16.8 15.4l-2.1-1.2Z"
+        fill="#080808"
+      />
+    </svg>
+  );
+}
+
+export function ComposeMonoIcon({ className = 'h-5 w-5' }: BrandToolIconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path
+        d="M12 2 20.5 6.8v10.4L12 22l-8.5-4.8V6.8L12 2Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinejoin="round"
+      />
+      <rect
+        x="8.5"
+        y="8.5"
+        width="7"
+        height="7"
+        rx="1.5"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+export function FlaskMonoIcon({ className = 'h-5 w-5' }: BrandToolIconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path
+        d="M9.5 3h5M10.5 3v5.2L5.6 18.4A1.8 1.8 0 0 0 7.2 21h9.6a1.8 1.8 0 0 0 1.6-2.6L13.5 8.2V3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M7.6 15.5h8.8" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
+export function SqliteMonoIcon({ className = 'h-5 w-5' }: BrandToolIconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <ellipse
+        cx="12"
+        cy="6"
+        rx="7.5"
+        ry="3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+      />
+      <path
+        d="M4.5 6v12c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V6M4.5 12c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+      />
+    </svg>
+  );
+}
+
+export function DesignCraftMonoIcon({ className = 'h-5 w-5' }: BrandToolIconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <rect
+        x="3.5"
+        y="3.5"
+        width="7.5"
+        height="7.5"
+        rx="1.5"
+        fill="currentColor"
+      />
+      <rect
+        x="13"
+        y="3.5"
+        width="7.5"
+        height="7.5"
+        rx="1.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+      />
+      <rect
+        x="3.5"
+        y="13"
+        width="7.5"
+        height="7.5"
+        rx="1.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+      />
+      <circle cx="16.75" cy="16.75" r="3.75" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function AiSparkMonoIcon({ className = 'h-5 w-5' }: BrandToolIconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <rect
+        x="6.5"
+        y="6.5"
+        width="11"
+        height="11"
+        rx="2.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.65"
+      />
+      <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+      <path
+        d="M12 3v3.5M12 17.5V21M3 12h3.5M17.5 12H21"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export const BRAND_TOOL_ICONS: Record<
   string,
   React.ComponentType<BrandToolIconProps>
 > = {
+  Figma: FigmaMonoIcon,
+  'Wireframing & Prototyping': DesignCraftMonoIcon,
+  'Design Systems': DesignCraftMonoIcon,
+  'Responsive Web Design': DesignCraftMonoIcon,
   HTML5: Html5MonoIcon,
   CSS3: Css3MonoIcon,
   JavaScript: JavaScriptMonoIcon,
   TypeScript: TypeScriptMonoIcon,
   React: ReactMonoIcon,
+  'Next.js': NextJsMonoIcon,
   'Tailwind CSS': TailwindMonoIcon,
   Python: PythonMonoIcon,
+  C: CMonoIcon,
   Kotlin: KotlinMonoIcon,
+  'Jetpack Compose': ComposeMonoIcon,
   Java: JavaMonoIcon,
+  Flask: FlaskMonoIcon,
+  SQLite: SqliteMonoIcon,
   Git: GitMonoIcon,
   GitHub: GitHubMonoIcon,
   Vercel: VercelMonoIcon,
-  Figma: FigmaMonoIcon,
   Canva: CanvaMonoIcon,
+  'AI/ML Fundamentals': AiSparkMonoIcon,
+  'AI Chatbot Dev': AiSparkMonoIcon,
 };

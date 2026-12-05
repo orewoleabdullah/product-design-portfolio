@@ -1,5 +1,5 @@
 import React from 'react';
-import { Code2, Globe2, Layers, PenTool } from 'lucide-react';
+import { Code2, Cpu, Database, PenTool } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { SKILL_GROUPS } from '../data/portfolio';
 import { BRAND_TOOL_ICONS } from './BrandToolIcons';
@@ -11,10 +11,10 @@ import {
 } from './MotionPrimitives';
 
 const GROUP_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
-  'core-disciplines': Layers,
-  'design-prototyping': PenTool,
-  'languages-development': Code2,
-  'spoken-languages': Globe2,
+  'product-design-ux': PenTool,
+  'frontend-frameworks': Code2,
+  'programming-mobile': Cpu,
+  'backend-tools-aiml': Database,
 };
 
 export function SkillsSection() {
@@ -28,16 +28,15 @@ export function SkillsSection() {
       <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <SectionHeadingReveal
           kicker="CAPABILITIES"
-          whiteText="Core craft"
-          mutedText="and daily tools."
-          copy="Product thinking, thoughtful interfaces, and the tools to ship them."
+          whiteText="Technical stack"
+          mutedText="and core craft."
+          copy="Product design systems, responsive frontend code, native Android, and applied AI workflows."
           className="max-w-2xl mb-12"
         />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {SKILL_GROUPS.map((group, index) => {
-            const Icon = GROUP_ICONS[group.id] || Layers;
-            const isTagPillGrid = group.id === 'languages-development';
+            const Icon = GROUP_ICONS[group.id] || Code2;
 
             return (
               <motion.div
@@ -68,53 +67,31 @@ export function SkillsSection() {
                     </div>
                   </div>
 
-                  {isTagPillGrid ? (
-                    <ul
-                      data-testid="languages-dev-pills"
-                      className="grid grid-cols-2 sm:grid-cols-3 gap-2.5"
-                    >
-                      {group.items.map((item) => {
-                        const ToolIcon = BRAND_TOOL_ICONS[item.name];
-                        return (
-                          <motion.li
-                            key={item.name}
-                            whileHover={shouldReduceMotion ? undefined : { y: -2 }}
-                            transition={{ duration: 0.16, ease: EXPO_EASE }}
-                            className="group/pill rounded-xl border border-white/[0.06] bg-white/[0.015] px-3 py-2.5 sm:px-3.5 flex items-center gap-2.5 min-w-0 transition-colors duration-150 hover:border-[#FF5A1F]/70 cursor-default"
-                          >
-                            {ToolIcon && (
-                              <span className="shrink-0 text-[#d4d4d4] transition-colors duration-150 group-hover/pill:text-[#FF5A1F]">
-                                <ToolIcon className="h-4 w-4" />
-                              </span>
-                            )}
-                            <span className="text-[13px] sm:text-sm font-semibold text-white whitespace-nowrap">
-                              {item.name}
-                            </span>
-                          </motion.li>
-                        );
-                      })}
-                    </ul>
-                  ) : (
-                    <ul className="space-y-2">
-                      {group.items.map((item) => (
+                  <ul
+                    data-testid={`skill-pills-${group.id}`}
+                    className="flex flex-wrap gap-2.5"
+                  >
+                    {group.items.map((item) => {
+                      const ToolIcon = BRAND_TOOL_ICONS[item.name];
+                      return (
                         <motion.li
                           key={item.name}
                           whileHover={shouldReduceMotion ? undefined : { y: -2 }}
                           transition={{ duration: 0.16, ease: EXPO_EASE }}
-                          className="rounded-xl border border-white/[0.06] bg-white/[0.015] px-3.5 py-2.5 flex items-baseline justify-between gap-4 transition-colors duration-150 hover:border-[#FF5A1F]/70"
+                          className="group/pill rounded-xl border border-white/[0.06] bg-white/[0.015] px-3.5 py-2.5 inline-flex items-center gap-2.5 transition-colors duration-150 hover:border-[#FF5A1F]/70 cursor-default"
                         >
-                          <span className="text-sm sm:text-[15px] font-semibold text-white">
-                            {item.name}
-                          </span>
-                          {item.detail && (
-                            <span className="text-xs sm:text-sm text-[#A3A3A3] text-right">
-                              {item.detail}
+                          {ToolIcon && (
+                            <span className="shrink-0 text-[#d4d4d4] transition-colors duration-150 group-hover/pill:text-[#FF5A1F]">
+                              <ToolIcon className="h-4 w-4" />
                             </span>
                           )}
+                          <span className="text-[13px] sm:text-sm font-semibold text-white whitespace-nowrap">
+                            {item.name}
+                          </span>
                         </motion.li>
-                      ))}
-                    </ul>
-                  )}
+                      );
+                    })}
+                  </ul>
                 </div>
               </motion.div>
             );

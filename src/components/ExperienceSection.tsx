@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { Award, ExternalLink, GraduationCap, Users } from 'lucide-react';
+import { Award, ExternalLink, GraduationCap, Trophy, Users } from 'lucide-react';
 import {
   motion,
   useReducedMotion,
@@ -7,14 +7,15 @@ import {
   useSpring,
 } from 'motion/react';
 import {
-  AWARDS_VOLUNTEERING,
-  CAMPUS_LEADERSHIP,
-  EDUCATION_CERTS,
+  ACHIEVEMENT_HIGHLIGHTS,
+  COMMUNITY_LEADERSHIP,
+  EDUCATION_TIMELINE,
   type ExperienceItem,
 } from '../data/portfolio';
 import {
   EXPO_EASE,
   SectionHeadingReveal,
+  SPRING_UI,
   VIEWPORT_ONCE,
 } from './MotionPrimitives';
 
@@ -106,17 +107,29 @@ function TimelineCard({
           className="absolute left-0 top-1.5 bottom-1.5 w-px origin-top bg-[#FF5A1F]"
         />
 
-        <div>
+        <motion.div
+          initial={shouldReduceMotion ? 'visible' : 'hidden'}
+          whileInView="visible"
+          viewport={VIEWPORT_ONCE}
+          variants={{
+            hidden: {},
+            visible: {
+              transition: {
+                staggerChildren: shouldReduceMotion ? 0 : 0.065,
+              },
+            },
+          }}
+        >
           {items.map((item, idx) => (
             <motion.div
               key={item.id}
-              initial={shouldReduceMotion ? false : { opacity: 0, x: -14 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={VIEWPORT_ONCE}
-              transition={{
-                duration: 0.45,
-                delay: idx * 0.075,
-                ease: EXPO_EASE,
+              variants={{
+                hidden: { opacity: 0, x: -12 },
+                visible: {
+                  opacity: 1,
+                  x: 0,
+                  transition: { duration: 0.4, ease: EXPO_EASE },
+                },
               }}
               className="relative py-4 first:pt-0 last:pb-0 border-b border-white/[0.08] last:border-b-0"
             >
@@ -129,13 +142,15 @@ function TimelineCard({
               <ExperienceRow item={item} />
             </motion.div>
           ))}
-        </div>
+        </motion.div>
       </div>
     </motion.div>
   );
 }
 
 export function ExperienceSection() {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <section
       id="experience"
@@ -143,36 +158,76 @@ export function ExperienceSection() {
     >
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <SectionHeadingReveal
-          kicker="BACKGROUND"
-          whiteText="Leadership"
-          mutedText="and milestones."
-          copy="The people, projects, and progress shaping how I work."
+          kicker="RECOGNITION & LEADERSHIP"
+          whiteText="Achievements,"
+          mutedText="community & milestones."
+          copy="National competitions, engineering challenges, campus tech community, and ongoing education."
           className="max-w-2xl mb-12"
         />
 
+        {/* Achievements & Recognition Grid (3 Highlight Cards) */}
+        <div
+          data-testid="achievements-highlight-grid"
+          className="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-10"
+        >
+          {ACHIEVEMENT_HIGHLIGHTS.map((highlight, index) => (
+            <motion.article
+              key={highlight.id}
+              data-testid={`achievement-card-${highlight.id}`}
+              initial={
+                shouldReduceMotion
+                  ? false
+                  : { opacity: 0, y: 20, scale: 0.98 }
+              }
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={VIEWPORT_ONCE}
+              transition={{ ...SPRING_UI, delay: index * 0.06 }}
+              whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+              className="glass-surface rounded-[20px] p-6 sm:p-7 hover:border-[#FF5A1F]/40 flex flex-col"
+            >
+              <div className="flex items-start justify-between gap-3 mb-3.5">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+                  <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#FF5A1F] font-semibold">
+                    {highlight.date}
+                  </span>
+                  <span aria-hidden="true" className="text-[#737373] text-[11px]">
+                    ·
+                  </span>
+                  <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#737373]">
+                    {highlight.meta}
+                  </span>
+                </div>
+                <span className="w-8 h-8 rounded-lg bg-white/[0.03] border border-white/[0.1] flex items-center justify-center text-[#FF5A1F] shrink-0">
+                  {index === 0 ? (
+                    <Trophy className="w-4 h-4" aria-hidden="true" />
+                  ) : (
+                    <Award className="w-4 h-4" aria-hidden="true" />
+                  )}
+                </span>
+              </div>
+              <h3 className="font-display text-lg font-bold text-white leading-snug">
+                {highlight.title}
+              </h3>
+              <p className="mt-2.5 text-sm text-[#A3A3A3] leading-relaxed">
+                {highlight.summary}
+              </p>
+            </motion.article>
+          ))}
+        </div>
+
+        {/* Community, Leadership & Education Timeline */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-          {/* Left Column: Leadership + Awards & Volunteering */}
-          <div className="space-y-6">
-            <TimelineCard
-              title="Campus Involvement & Leadership"
-              Icon={Users}
-              items={CAMPUS_LEADERSHIP}
-            />
+          <TimelineCard
+            title="Community & Leadership"
+            Icon={Users}
+            items={COMMUNITY_LEADERSHIP}
+          />
 
-            <TimelineCard
-              title="Awards & Volunteering"
-              Icon={Award}
-              items={AWARDS_VOLUNTEERING}
-              cardDelay={0.075}
-            />
-          </div>
-
-          {/* Right Column: Education & Certifications */}
           <TimelineCard
             title="Education & Certifications"
             Icon={GraduationCap}
-            items={EDUCATION_CERTS}
-            cardDelay={0.1}
+            items={EDUCATION_TIMELINE}
+            cardDelay={0.08}
           />
         </div>
       </div>

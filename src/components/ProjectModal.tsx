@@ -130,9 +130,16 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             <p className="text-base sm:text-lg font-medium text-white leading-relaxed">
               {project.tagline}
             </p>
-            <p className="mt-2 text-xs sm:text-sm text-[#A3A3A3]">
-              {project.designTokens}
-            </p>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {project.stack.map((tech) => (
+                <span
+                  key={tech}
+                  className="rounded-lg border border-white/[0.08] bg-white/[0.02] px-2.5 py-1 text-[11px] font-mono text-[#A3A3A3] whitespace-nowrap"
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
           </div>
 
           <div className="border-t border-white/[0.12] pt-5">
@@ -158,19 +165,21 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             </span>
 
             <div className="flex flex-wrap items-center gap-3">
-              {project.secondaryUrl && project.secondaryLabel && (
-                <a
-                  href={project.secondaryUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-white/[0.12] bg-transparent hover:border-[#FF5A1F]/50 text-sm font-medium text-white transition-colors duration-150 ease-out whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
-                >
-                  <Github className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{project.secondaryLabel}</span>
-                </a>
-              )}
+              {project.secondaryUrl &&
+                project.secondaryUrl !== project.primaryUrl &&
+                project.secondaryLabel && (
+                  <a
+                    href={project.secondaryUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-white/[0.12] bg-transparent hover:border-[#FF5A1F]/50 text-sm font-medium text-white transition-colors duration-150 ease-out whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
+                  >
+                    <Github className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>{project.secondaryLabel}</span>
+                  </a>
+                )}
 
-              {project.figmaUrl && (
+              {project.figmaUrl && project.figmaUrl !== project.primaryUrl && (
                 <a
                   href={project.figmaUrl}
                   target="_blank"
