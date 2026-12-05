@@ -1,12 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ConnectSection } from './components/ConnectSection';
+import { CursorDrawTrack } from './components/CursorDrawTrack';
+import { CustomCursor } from './components/CustomCursor';
 import { ExperienceSection } from './components/ExperienceSection';
 import { FooterSection } from './components/FooterSection';
 import { HeroSection } from './components/HeroSection';
 import { Navbar } from './components/Navbar';
 import { PhysicsPlaygroundSection } from './components/PhysicsPlaygroundSection';
+import { ProcessSection } from './components/ProcessSection';
 import { ProjectsSection } from './components/ProjectsSection';
 import { SkillsSection } from './components/SkillsSection';
+import { ToolTicker } from './components/ToolTicker';
 import { NAV_LINKS } from './data/portfolio';
 
 export default function App() {
@@ -54,12 +58,16 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#080808] overflow-x-clip">
+      <CustomCursor />
       <Navbar activeSection={activeSection} onNavigate={setActiveSection} />
 
       <main className="flex-1">
         <HeroSection onHireMe={handleFocusContactForm} />
         <SkillsSection />
+        <ToolTicker />
         <ProjectsSection />
+        <CursorDrawTrack />
+        <ProcessSection />
         <ExperienceSection />
         <ConnectSection nameInputRef={nameInputRef} />
         <PhysicsPlaygroundSection onSayHi={handleFocusContactForm} />

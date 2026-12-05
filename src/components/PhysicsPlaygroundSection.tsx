@@ -395,20 +395,23 @@ export function PhysicsPlaygroundSection({
       Matter.Composite.add(engine.world, shapeBodies);
     };
 
-    // Mouse / Touch drag-and-throw constraint
+    // Mouse drag-and-throw constraint; touch uses tap-to-bounce instead.
     const mouse = Matter.Mouse.create(canvas);
     mouse.pixelRatio = dpr;
 
-    // Preserve normal page wheel scrolling over the canvas
-    const mouseEl = mouse.element as HTMLElement & {
-      removeEventListener: (
-        type: string,
-        listener: EventListenerOrEventListenerObject
-      ) => void;
-    };
+    // Keep page scrolling native; touch taps are handled by the pointer listeners below.
+    const mouseEl = mouse.element;
     const rawMouse = mouse as Matter.Mouse & {
+      mousemove: EventListener;
+      mousedown: EventListener;
+      mouseup: EventListener;
       mousewheel?: EventListener;
     };
+
+    // Matter's touch handlers call preventDefault; pointer events below preserve taps without blocking page scroll.
+    mouseEl.removeEventListener('touchmove', rawMouse.mousemove);
+    mouseEl.removeEventListener('touchstart', rawMouse.mousedown);
+    mouseEl.removeEventListener('touchend', rawMouse.mouseup);
     if (rawMouse.mousewheel) {
       mouseEl.removeEventListener('wheel', rawMouse.mousewheel);
       mouseEl.removeEventListener('mousewheel', rawMouse.mousewheel);
@@ -428,6 +431,7 @@ export function PhysicsPlaygroundSection({
     // Track pointer down vs up for click-to-jump impulse
     let downPoint: { x: number; y: number } | null = null;
     let grabbedBody: Matter.Body | null = null;
+    let activePointerId: number | null = null;
 
     const getCanvasPoint = (clientX: number, clientY: number) => {
       const rect = canvas.getBoundingClientRect();
@@ -438,6 +442,8 @@ export function PhysicsPlaygroundSection({
     };
 
     const handlePointerDown = (event: PointerEvent) => {
+      if (activePointerId !== null) return;
+      activePointerId = event.pointerId;
       const point = getCanvasPoint(event.clientX, event.clientY);
       downPoint = point;
       const hits = Matter.Query.point(shapeBodies, point);
@@ -458,8 +464,10 @@ export function PhysicsPlaygroundSection({
     };
 
     const handlePointerUp = (event: PointerEvent) => {
+      if (activePointerId !== event.pointerId) return;
       canvas.style.cursor = 'default';
       if (!downPoint) {
+        activePointerId = null;
         grabbedBody = null;
         return;
       }
@@ -484,11 +492,21 @@ export function PhysicsPlaygroundSection({
 
       downPoint = null;
       grabbedBody = null;
+      activePointerId = null;
+    };
+
+    const handlePointerCancel = (event: PointerEvent) => {
+      if (activePointerId !== event.pointerId) return;
+      canvas.style.cursor = 'default';
+      downPoint = null;
+      grabbedBody = null;
+      activePointerId = null;
     };
 
     canvas.addEventListener('pointerdown', handlePointerDown);
     canvas.addEventListener('pointermove', handlePointerMove);
     window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerCancel);
 
     // Resize sync for canvas & boundary walls
     const handleResize = () => {
@@ -636,6 +654,7 @@ export function PhysicsPlaygroundSection({
       canvas.removeEventListener('pointerdown', handlePointerDown);
       canvas.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerCancel);
       Matter.Composite.clear(engine.world, false);
       Matter.Engine.clear(engine);
     };
@@ -649,25 +668,25 @@ export function PhysicsPlaygroundSection({
       data-physics-dropped={hasDropped ? 'true' : 'false'}
       data-shape-count={shapeCount}
       aria-label="Interactive physics contact playground"
-      className="relative bg-[#080808] border-t border-white/[0.08] min-h-[85vh] flex flex-col items-center justify-center overflow-hidden py-24 sm:py-28"
+      className="physics-playground relative bg-[#080808] border-t border-white/[0.08] min-h-[85vh] flex flex-col items-center justify-center overflow-hidden py-24 sm:py-28"
     >
       {/* Interactive Matter.js Canvas */}
       <canvas
         ref={canvasRef}
         data-testid="physics-canvas"
-        aria-label="Interactive 3D-shaded physics shapes. Grab and throw any shape or click to make it bounce."
-        className="absolute inset-0 w-full h-full z-10 block select-none touch-pan-y"
+        aria-label="Interactive 3D-shaded physics shapes. Drag shapes with a mouse or tap them to make them bounce."
+        className="physics-playground-canvas absolute inset-0 w-full h-full z-10 block select-none touch-pan-y"
       />
 
       {/* Centered Editorial Headline & CTA Pills */}
-      <div className="relative z-20 mx-auto max-w-[960px] px-4 sm:px-6 text-center pointer-events-none pb-32 sm:pb-24">
-        <h2 className="font-sans text-4xl sm:text-6xl lg:text-[4.85rem] font-bold tracking-[-0.04em] leading-[1.04] [text-wrap:balance]">
+      <div className="physics-playground-content relative z-20 mx-auto max-w-[960px] px-4 sm:px-6 text-center pointer-events-none pb-32 sm:pb-24">
+        <h2 className="section-heading font-display text-4xl sm:text-6xl lg:text-[4.85rem]">
           <span className="text-white">Got a problem </span>
-          <span className="text-[#525252]">worth fixing?</span>
+          <span className="section-heading-muted">worth fixing?</span>
         </h2>
 
-        <p className="mt-5 mx-auto max-w-md text-sm sm:text-base text-[#A3A3A3] leading-relaxed">
-          Tell me about it. Product design, frontend builds, collaborations, or just hello.
+        <p className="section-copy mt-5 mx-auto max-w-md">
+          Tell me what you are working on. I would love to hear about it.
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5 pointer-events-auto">

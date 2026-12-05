@@ -45,18 +45,19 @@ export function ExperienceSection() {
   return (
     <section
       id="experience"
-      className="bg-[#080808] py-20 sm:py-24 border-t border-white/[0.08]"
+      className="bg-[#080808] py-24 sm:py-28 border-t border-white/[0.08]"
     >
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <Reveal variant="heading" className="max-w-2xl mb-12">
-          <p className="text-sm font-semibold text-[#FF5A1F] mb-2">
-            Background
+          <p className="section-kicker mb-3">
+            BACKGROUND
           </p>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-white [text-wrap:balance]">
-            Experience, Leadership &amp; Education
+          <h2 className="section-heading font-display text-3xl sm:text-4xl lg:text-5xl">
+            <span>Leadership</span>{' '}
+            <span className="section-heading-muted">and milestones.</span>
           </h2>
-          <p className="mt-3 text-[#A3A3A3] text-base leading-relaxed">
-            Campus community leadership, engineering challenge wins, and formal studies in Computer Science &amp; Mathematics at OAU.
+          <p className="section-copy mt-4">
+            The people, projects, and progress shaping how I work.
           </p>
         </Reveal>
 

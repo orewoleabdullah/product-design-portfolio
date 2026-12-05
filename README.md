@@ -4,8 +4,10 @@ A responsive personal portfolio for Abdullah Orewole, showcasing product design 
 
 ## Features
 
-- Responsive portfolio sections for introduction, skills, projects, experience, and contact.
-- Filterable project gallery with project detail modals.
+- Responsive portfolio sections for introduction, skills, selected projects, process, experience, and contact.
+- Filterable project gallery with detail modals and a compact experiments grid.
+- Animated technology ticker, cursor-drawn trail, and fine-pointer custom cursor.
+- Interactive Matter.js physics arena with reduced-motion support.
 - Contact form that validates input and sends messages through FormSubmit, with a direct email fallback.
 - Resume download and links to project demos, prototypes, and professional profiles.
 

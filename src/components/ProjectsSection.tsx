@@ -17,6 +17,19 @@ const CATEGORIES: ProjectCategory[] = [
   'Productivity',
 ];
 
+const WORKSPACE_EXPERIMENTS = [
+  {
+    title: 'ChargeVault',
+    description: 'Solar-powered smart hostel locker prototype.',
+    metadata: 'WEB · HARDWARE · PROTOTYPE',
+  },
+  {
+    title: 'OAU Campus Systems',
+    description: 'Embedded and web utilities for campus workflows.',
+    metadata: 'EMBEDDED · WEB · UTILITIES',
+  },
+];
+
 export function ProjectsSection() {
   const [activeCategory, setActiveCategory] = useState<ProjectCategory>('All');
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
@@ -25,21 +38,22 @@ export function ProjectsSection() {
   const visibleProjects = filterProjects(PROJECTS, activeCategory);
 
   return (
-    <section id="projects" className="bg-[#080808] py-20 sm:py-24 border-t border-white/[0.08]">
+    <section id="projects" className="bg-[#080808] py-24 sm:py-28 border-t border-white/[0.08]">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <Reveal
           variant="heading"
           className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12"
         >
           <div className="max-w-md">
-            <p className="text-sm font-semibold text-[#FF5A1F] mb-2">
-              Selected Work
+            <p className="section-kicker mb-3">
+              FEATURED WORK
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-white [text-wrap:balance]">
-              Featured Projects
+            <h2 className="section-heading font-display text-3xl sm:text-4xl lg:text-5xl">
+              <span>What&apos;s shipped</span>{' '}
+              <span className="section-heading-muted">and prototyped.</span>
             </h2>
-            <p className="mt-3 text-[#A3A3A3] text-base leading-relaxed">
-              Responsive frontend web applications alongside UI/UX design systems and interactive Figma prototypes built for students and growing businesses.
+            <p className="section-copy mt-4">
+              A selection of useful products and ideas brought to life.
             </p>
           </div>
 
@@ -84,13 +98,16 @@ export function ProjectsSection() {
                 delayMs={index * 100}
                 className="flex"
               >
-                <article className="group glass-surface rounded-2xl overflow-hidden flex flex-col w-full">
+                <article
+                  data-cursor-hover
+                  className="project-card group flex w-full flex-col overflow-hidden rounded-[20px] border border-white/[0.1] bg-[#0D0D0D]"
+                >
                 {/* Showcase Visual */}
                 <button
                   type="button"
                   onClick={() => setSelectedProject(project)}
                   aria-label={`Inspect ${project.title} project details`}
-                  className="relative aspect-[4/3] w-full overflow-hidden bg-[#0D0D0D] border-b border-white/[0.12] block text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF5A1F]"
+                  className="relative block aspect-[4/3] w-full cursor-pointer overflow-hidden border-b border-white/[0.1] bg-[#080808] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF5A1F]"
                 >
                   {!hasImageError ? (
                     <>
@@ -129,26 +146,26 @@ export function ProjectsSection() {
                 </button>
 
                 {/* Card Body */}
-                <div className="p-6 flex flex-col flex-1">
+                <div className="flex flex-1 flex-col p-6 sm:p-8">
                   {/* Unboxed quiet metadata line */}
-                  <p className="text-xs font-medium text-[#A3A3A3] font-mono-tabular">
+                  <p className="project-metadata">
                     {formatProjectMetadata(project)}
                   </p>
 
-                  <h3 className="font-display text-xl font-bold text-white mt-2">
+                  <h3 className="mt-2 font-display text-xl font-bold text-white">
                     {project.title}
                   </h3>
 
-                  <p className="mt-2 text-sm text-white/90 leading-relaxed">
+                  <p className="mt-2 text-sm leading-relaxed text-white/90">
                     {project.tagline}
                   </p>
 
-                  <ul className="mt-4 space-y-2 text-xs sm:text-[13px] text-[#A3A3A3] leading-relaxed flex-1">
+                  <ul className="mt-5 flex-1 space-y-2.5 text-xs leading-relaxed text-[#A3A3A3] sm:text-[13px]">
                     {project.highlights.map((item, idx) => (
                       <li key={idx} className="flex items-start gap-2">
                         <span
                           aria-hidden="true"
-                          className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#FF5A1F] shrink-0"
+                          className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF5A1F]"
                         />
                         <span>{item}</span>
                       </li>
@@ -156,33 +173,45 @@ export function ProjectsSection() {
                   </ul>
 
                   {/* Actions */}
-                  <div className="mt-6 pt-4 border-t border-white/[0.12] flex flex-wrap items-center justify-between gap-3">
+                  <div className="mt-7 flex flex-wrap items-center gap-2.5 border-t border-white/[0.1] pt-5">
                     <a
                       href={project.primaryUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FF5A1F] hover:bg-[#E04E18] text-xs font-semibold text-white transition-colors duration-150 ease-out whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                      className="project-action-primary"
                     >
                       <span>{project.primaryLabel}</span>
                       <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     </a>
 
-                    {project.secondaryUrl && project.secondaryLabel ? (
+                    {project.secondaryUrl && project.secondaryLabel && (
                       <a
                         href={project.secondaryUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-white/[0.12] bg-transparent hover:border-[#FF5A1F]/50 hover:text-white text-xs font-medium text-[#A3A3A3] transition-colors duration-150 ease-out whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
+                        className="project-action-secondary"
                       >
                         <Github className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span>{project.secondaryLabel}</span>
                       </a>
-                    ) : (
+                    )}
+                    {project.figmaUrl && (
+                      <a
+                        href={project.figmaUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="project-action-secondary"
+                      >
+                        <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>Figma File</span>
+                      </a>
+                    )}
+                    {!project.secondaryUrl && !project.figmaUrl && (
                       <button
                         type="button"
                         onClick={() => setSelectedProject(project)}
                         aria-label={`Preview ${project.title} case study`}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-white/[0.12] bg-transparent hover:border-[#FF5A1F]/50 hover:text-white text-xs font-medium text-[#A3A3A3] transition-colors duration-150 ease-out whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
+                        className="project-action-secondary"
                       >
                         <Eye className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span>Details</span>
@@ -194,6 +223,46 @@ export function ProjectsSection() {
               </Reveal>
             );
           })}
+        </div>
+
+        <div className="mt-20 sm:mt-24">
+          <div className="mb-7 max-w-xl">
+            <p className="section-kicker mb-3">SMALL BUILDS & SIDE QUESTS</p>
+            <h3 className="font-display text-2xl font-bold tracking-[-0.035em] text-white sm:text-3xl">
+              More from my workspace
+            </h3>
+            <p className="section-copy mt-3">
+              Campus-minded experiments across software and hardware.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {WORKSPACE_EXPERIMENTS.map((experiment, index) => (
+              <article
+                key={experiment.title}
+                data-cursor-hover
+                className="workspace-card rounded-[20px] border border-white/[0.1] bg-[#0D0D0D] p-6 sm:p-7"
+              >
+                <p className="project-metadata">{experiment.metadata}</p>
+                <div className="mt-7 flex items-end justify-between gap-4">
+                  <div>
+                    <p className="mb-2 font-mono text-xs text-[#FF5A1F]">
+                      0{index + 1}
+                    </p>
+                    <h4 className="font-display text-xl font-bold text-white">
+                      {experiment.title}
+                    </h4>
+                    <p className="mt-2 text-sm leading-relaxed text-[#A3A3A3]">
+                      {experiment.description}
+                    </p>
+                  </div>
+                  <span
+                    aria-hidden="true"
+                    className="mb-1 h-2 w-2 shrink-0 rounded-full bg-[#FF5A1F]"
+                  />
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       </div>
 

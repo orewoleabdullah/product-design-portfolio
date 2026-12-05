@@ -153,6 +153,18 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                 </a>
               )}
 
+              {project.figmaUrl && (
+                <a
+                  href={project.figmaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-transparent px-5 py-2.5 text-sm font-medium text-[#A3A3A3] transition-colors duration-150 ease-out whitespace-nowrap hover:border-white/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
+                >
+                  <Layers className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Figma File</span>
+                </a>
+              )}
+
               <a
                 href={project.primaryUrl}
                 target="_blank"

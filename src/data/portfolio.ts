@@ -137,8 +137,9 @@ export const PROJECTS: ProjectItem[] = [
     tagline:
       'Free GPA & CGPA calculator built for university students on a 5.0 grading scale.',
     highlights: [
-      'Built an interactive, zero-sign-up web application enabling university students to calculate semester GPA, cumulative CGPA, and target grade goals in real time.',
-      'Engineered clean, responsive UI components with dynamic progress bars and instant grade-point calculations using vanilla HTML, CSS, and JavaScript.',
+      'A zero-sign-up calculator for semester GPA, cumulative CGPA, and target grade goals.',
+      'Responsive interfaces designed for students and everyday use.',
+      'Instant grade-point calculations with dynamic progress feedback.',
     ],
     deliverable: 'Web Application',
     metadataLine: 'Frontend Development · HTML · CSS · JavaScript',
@@ -158,13 +159,14 @@ export const PROJECTS: ProjectItem[] = [
     tagline:
       "Fintech app for Nigerian university students' group savings & spending tracking.",
     highlights: [
-      'Built a comprehensive design system (Ultramarine Blue palette, Sora + DM Sans typography, OAU campus imagery) and a landing page.',
-      'Iterated feature-section designs through multiple rounds of visual refinement.',
+      'Created a visual system with an Ultramarine Blue palette and OAU campus imagery.',
+      'Paired Sora and DM Sans typography across the product direction.',
+      'Designed a landing page and refined feature-section concepts.',
     ],
     deliverable: 'Figma File',
     primaryUrl:
       'https://www.figma.com/design/y6zMd0K2FrVZKXRf7UlyC3/Abdullah---NACOS-Bootcamp?node-id=0-1&t=bdd5giMYGOveStvD-1',
-    primaryLabel: 'View Figma Prototype',
+    primaryLabel: 'View Prototype',
     figmaUrl:
       'https://www.figma.com/design/y6zMd0K2FrVZKXRf7UlyC3/Abdullah---NACOS-Bootcamp?node-id=0-1&t=bdd5giMYGOveStvD-1',
     imageUrl: '/src/assets/images/project_kopo_showcase_1796400559812.jpg',
@@ -177,13 +179,14 @@ export const PROJECTS: ProjectItem[] = [
     category: 'E-Commerce',
     tagline: 'Nigerian e-commerce seller app.',
     highlights: [
-      'Built a multi-screen interactive prototype and a seller dashboard UI for mobile.',
-      'Produced e-commerce user flow diagrams to map core seller and buyer journeys.',
+      'Created a multi-screen interactive prototype for a Nigerian seller app.',
+      'Designed a mobile seller dashboard interface.',
+      'Mapped core seller and buyer journeys with e-commerce user flows.',
     ],
     deliverable: 'Figma File',
     primaryUrl:
       'https://www.figma.com/design/TxvSw6rjH8ndz1IidKZVoH/Abdullah---NextGEN?m=auto&t=lsATDflTg2kIeqg9-6',
-    primaryLabel: 'View Figma Prototype',
+    primaryLabel: 'View Prototype',
     figmaUrl:
       'https://www.figma.com/design/TxvSw6rjH8ndz1IidKZVoH/Abdullah---NextGEN?m=auto&t=lsATDflTg2kIeqg9-6',
     imageUrl: '/src/assets/images/project_shopee_showcase_1796400558621.jpg',
@@ -198,12 +201,14 @@ export const PROJECTS: ProjectItem[] = [
     category: 'Productivity',
     tagline: 'Campus companion app for students.',
     highlights: [
-      'Developed a complete Figma UI guide and a multi-screen interactive prototype tailored for student productivity.',
+      'Developed a Figma UI guide for a campus companion app.',
+      'Built a multi-screen interactive prototype for student productivity.',
+      'Shaped the experience around practical campus workflows.',
     ],
     deliverable: 'Figma File',
     primaryUrl:
       'https://www.figma.com/design/s50mwKNe3HzZ4hx3VMbEQG/Smart-Trackboard?node-id=0-1&t=lQyrljb7MYottYPH-1',
-    primaryLabel: 'View Figma Prototype',
+    primaryLabel: 'View Prototype',
     figmaUrl:
       'https://www.figma.com/design/s50mwKNe3HzZ4hx3VMbEQG/Smart-Trackboard?node-id=0-1&t=lQyrljb7MYottYPH-1',
     imageUrl: '/src/assets/images/project_trackboard_showcase_1796400560986.jpg',

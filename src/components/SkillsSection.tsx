@@ -12,17 +12,18 @@ const GROUP_ICONS: Record<string, React.ComponentType<{ className?: string }>> =
 
 export function SkillsSection() {
   return (
-    <section id="skills" className="relative bg-[#080808] py-20 sm:py-24 border-t border-white/[0.08]">
+    <section id="skills" className="relative bg-[#080808] py-24 sm:py-28 border-t border-white/[0.08]">
       <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <Reveal variant="heading" className="max-w-2xl mb-12">
-          <p className="text-sm font-semibold text-[#FF5A1F] mb-2">
-            Capabilities
+          <p className="section-kicker mb-3">
+            CAPABILITIES
           </p>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-white [text-wrap:balance]">
-            Skills &amp; Tools
+          <h2 className="section-heading font-display text-3xl sm:text-4xl lg:text-5xl">
+            <span>Core craft</span>{' '}
+            <span className="section-heading-muted">and daily tools.</span>
           </h2>
-          <p className="mt-3 text-[#A3A3A3] text-base leading-relaxed">
-            Bridging user-centered product design in Figma with clean front-end implementation and core computer science foundations.
+          <p className="section-copy mt-4">
+            Product thinking, thoughtful interfaces, and the tools to ship them.
           </p>
         </Reveal>
 
@@ -36,7 +37,7 @@ export function SkillsSection() {
                 delayMs={index * 80}
                 className="flex"
               >
-                <div className="glass-surface rounded-2xl p-6 sm:p-7 w-full">
+                <div className="glass-surface rounded-[20px] p-6 sm:p-7 w-full">
                   <div className="flex items-start gap-3.5 mb-6">
                     <div className="w-10 h-10 rounded-xl bg-white/[0.03] border border-white/[0.12] flex items-center justify-center text-[#FF5A1F] shrink-0">
                       <Icon className="w-5 h-5" aria-hidden="true" />

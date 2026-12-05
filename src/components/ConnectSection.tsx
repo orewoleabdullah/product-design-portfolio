@@ -162,13 +162,14 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
           {/* Left Column: Headline & Direct Contact Details */}
           <Reveal variant="left" className="lg:col-span-5 space-y-8">
             <div>
-              <p className="text-sm font-semibold text-[#FF5A1F] mb-2">
-                Get in Touch
+              <p className="section-kicker mb-3">
+                GET IN TOUCH
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-white [text-wrap:balance]">
-                Let&apos;s build something great together.
+              <h2 className="section-heading font-display text-3xl sm:text-4xl">
+                <span>Let&apos;s build</span>{' '}
+                <span className="section-heading-muted">something great together.</span>
               </h2>
-              <p className="mt-4 text-base text-[#A3A3A3] leading-relaxed">
+              <p className="section-copy mt-4">
                 Open to product design collaborations, front-end engineering roles, and student startup initiatives.
               </p>
             </div>
