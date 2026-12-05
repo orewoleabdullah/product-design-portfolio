@@ -20,7 +20,7 @@ import {
 } from './TechOrbitIcons';
 
 interface HeroSectionProps {
-  onHireMe: () => void;
+  onGetToKnowMe: () => void;
 }
 
 const ORBIT_BADGES = [
@@ -34,7 +34,7 @@ const ORBIT_BADGES = [
   { id: 'git', label: 'Git', Icon: GitBadgeIcon },
 ];
 
-export function HeroSection({ onHireMe }: HeroSectionProps) {
+export function HeroSection({ onGetToKnowMe }: HeroSectionProps) {
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [badgeImgFailed, setBadgeImgFailed] = useState(false);
   const heroRef = useRef<HTMLElement | null>(null);
@@ -44,48 +44,60 @@ export function HeroSection({ onHireMe }: HeroSectionProps) {
     target: heroRef,
     offset: ['start start', 'end start'],
   });
-  const topChevronY = useTransform(scrollYProgress, [0, 1], [0, -25]);
-  const bottomChevronY = useTransform(scrollYProgress, [0, 1], [0, 35]);
+  const topChevronY = useTransform(scrollYProgress, [0, 1], [-30, 60]);
+  const topChevronRotate = useTransform(scrollYProgress, [0, 1], [0, 3]);
+  const bottomChevronY = useTransform(scrollYProgress, [0, 1], [40, -50]);
+  const bottomChevronRotate = useTransform(scrollYProgress, [0, 1], [0, -3]);
+  const portraitY = useTransform(scrollYProgress, [0, 1], [0, -35]);
+  const portraitScale = useTransform(scrollYProgress, [0, 1], [1, 0.96]);
 
   return (
     <section
       ref={heroRef}
       id="home"
-      className="relative overflow-visible bg-[#080808] pt-10 pb-20 sm:pt-14 sm:pb-24 lg:pt-16 lg:pb-28"
+      className="relative overflow-visible bg-[#080808] pt-28 pb-16 sm:pt-32 sm:pb-20 md:py-28 lg:pt-20 lg:pb-28"
     >
       {/* Clipped Hero right-side radial glow and top-right 3D edge accent */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
+        className="pointer-events-none absolute inset-0 z-[1] overflow-hidden"
       >
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_75%_at_76%_54%,rgba(255,90,31,0.22)_0%,rgba(74,25,5,0.44)_36%,transparent_72%)]" />
         <motion.div
           data-testid="hero-parallax-top"
           style={{
-            top: '-20px',
-            right: '-30px',
-            y: shouldReduceMotion ? 0 : topChevronY,
+            top: '12px',
+            right: '-24px',
+            y: shouldReduceMotion ? -30 : topChevronY,
+            rotate: shouldReduceMotion ? 0 : topChevronRotate,
           }}
-          className="select-none absolute z-[1] w-24 h-24 sm:w-44 sm:h-44 lg:w-[280px] lg:h-[280px]"
+          className="pointer-events-none select-none absolute z-[1] w-[220px] h-[220px] sm:w-[240px] sm:h-[240px] lg:w-[280px] lg:h-[280px]"
         >
-          <HeroTopRight3DAccent className="w-full h-full" />
+          <div className="w-full h-full origin-top-right scale-[0.45] md:scale-100 opacity-75 md:opacity-100">
+            <HeroTopRight3DAccent className="w-full h-full" />
+          </div>
         </motion.div>
       </div>
 
-      {/* Cross-section bottom-left 3D glossy accent bridging Hero quote card into Skills */}
+      {/* Cross-section bottom-left 3D glossy accent bridging Hero quote card into About */}
       <motion.div
         data-testid="hero-parallax-bottom"
         aria-hidden="true"
-        style={{ y: shouldReduceMotion ? 0 : bottomChevronY }}
-        className="pointer-events-none select-none absolute z-[1] -bottom-[48px] -left-[22px] w-28 h-28 sm:-bottom-[76px] sm:-left-[24px] sm:w-44 sm:h-44 lg:-bottom-[104px] lg:-left-[28px] lg:w-[265px] lg:h-[265px]"
+        style={{
+          y: shouldReduceMotion ? 40 : bottomChevronY,
+          rotate: shouldReduceMotion ? 0 : bottomChevronRotate,
+        }}
+        className="pointer-events-none select-none absolute z-[1] -bottom-[82px] -left-[22px] w-[190px] h-[190px] sm:-bottom-[116px] sm:-left-[24px] sm:w-[210px] sm:h-[210px] lg:-bottom-[144px] lg:-left-[28px] lg:w-[265px] lg:h-[265px]"
       >
-        <HeroBottomLeft3DAccent className="w-full h-full" />
+        <div className="w-full h-full origin-bottom-left scale-[0.55] md:scale-100 opacity-75 md:opacity-100">
+          <HeroBottomLeft3DAccent className="w-full h-full" />
+        </div>
       </motion.div>
 
-      <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-          {/* Left Column: Orchestrated Mask & Staggered Entrance (0ms-750ms) */}
-          <div className="lg:col-span-6 flex flex-col items-start text-left">
+      <div className="relative z-20 mx-auto max-w-7xl px-5 sm:px-8 md:px-12 lg:px-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+          {/* Left Column: Orchestrated Mask & Staggered Entrance */}
+          <div className="relative z-20 lg:col-span-6 flex flex-col items-start text-left">
             <motion.div
               initial={
                 shouldReduceMotion
@@ -94,7 +106,7 @@ export function HeroSection({ onHireMe }: HeroSectionProps) {
               }
               animate={{ clipPath: 'inset(0 0 0% 0)', y: 0, opacity: 1 }}
               transition={{ duration: 0.46, delay: 0.08, ease: EXPO_EASE }}
-              className="flex flex-wrap items-center gap-2.5 mb-4"
+              className="flex flex-wrap items-center gap-2.5 mb-3.5"
             >
               <p className="text-lg sm:text-xl font-medium text-white/90 tracking-normal">
                 <span>{PERSONAL_INFO.greetingPrefix} </span>
@@ -116,15 +128,6 @@ export function HeroSection({ onHireMe }: HeroSectionProps) {
               </span>
             </motion.div>
 
-            <motion.p
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.42, delay: 0.12, ease: EXPO_EASE }}
-              className="section-kicker mb-3 text-[#A3A3A3]"
-            >
-              Product Designer · Frontend Developer · {PERSONAL_INFO.studioName}
-            </motion.p>
-
             <motion.h1
               initial={
                 shouldReduceMotion
@@ -132,8 +135,8 @@ export function HeroSection({ onHireMe }: HeroSectionProps) {
                   : { clipPath: 'inset(0 0 100% 0)', y: 20, opacity: 0 }
               }
               animate={{ clipPath: 'inset(0 0 0% 0)', y: 0, opacity: 1 }}
-              transition={{ duration: 0.54, delay: 0.17, ease: EXPO_EASE }}
-              className="font-display text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-[-0.03em] leading-[1.08] max-w-xl"
+              transition={{ duration: 0.54, delay: 0.16, ease: EXPO_EASE }}
+              className="font-display text-[clamp(2.15rem,7.2vw,3.35rem)] font-extrabold tracking-[-0.03em] leading-[1.08] max-w-xl text-balance"
             >
               <span className="block text-white">{PERSONAL_INFO.roleWhite}</span>
               <span className="block section-heading-muted">
@@ -144,22 +147,18 @@ export function HeroSection({ onHireMe }: HeroSectionProps) {
             <motion.div
               initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.48, delay: 0.28, ease: EXPO_EASE }}
+              transition={{ duration: 0.48, delay: 0.26, ease: EXPO_EASE }}
               className="w-full"
             >
-              <p className="mt-5 text-base sm:text-[17px] text-[#A3A3A3] leading-relaxed max-w-lg">
-                {PERSONAL_INFO.subheadline}
-              </p>
-
               {/* CTA Row */}
-              <div className="mt-8 flex items-center gap-4">
+              <div className="mt-7 flex items-center gap-3.5">
                 <MagneticWrapper>
                   <button
                     type="button"
-                    onClick={onHireMe}
-                    className="inline-flex items-center justify-center px-7 py-3 rounded-full bg-[#FF5A1F] hover:bg-[#E04E18] text-sm sm:text-base font-semibold text-white transition-colors duration-150 ease-out whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    onClick={onGetToKnowMe}
+                    className="inline-flex items-center justify-center min-h-[44px] px-7 py-3 rounded-full bg-[#FF5A1F] hover:bg-[#E04E18] text-sm sm:text-base font-semibold text-white transition-colors duration-150 ease-out whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   >
-                    Hire Me
+                    Get to Know Me
                   </button>
                 </MagneticWrapper>
 
@@ -178,12 +177,12 @@ export function HeroSection({ onHireMe }: HeroSectionProps) {
             <motion.div
               initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.38, ease: EXPO_EASE }}
+              transition={{ duration: 0.5, delay: 0.36, ease: EXPO_EASE }}
               className="w-full"
             >
               <div className="w-full max-w-md border-t border-white/[0.12] my-8" />
 
-              <div className="glass-surface rounded-2xl p-6 max-w-md w-full">
+              <div className="glass-surface rounded-2xl p-6 sm:p-7 max-w-md w-full">
                 <div className="text-white mb-3" aria-hidden="true">
                   <svg viewBox="0 0 32 24" className="w-7 h-5 fill-current">
                     <path d="M11.6 0L7.2 11.4H13V24H0V11.8L5.4 0H11.6ZM30.6 0L26.2 11.4H32V24H19V11.8L24.4 0H30.6Z" />
@@ -195,14 +194,17 @@ export function HeroSection({ onHireMe }: HeroSectionProps) {
                 </p>
 
                 <div className="mt-5 flex items-center gap-3.5">
-                  <div className="w-11 h-11 rounded-full overflow-hidden border border-white/[0.12] bg-[#080808] shrink-0 flex items-center justify-center">
+                  <div
+                    data-testid="hero-quote-portrait"
+                    className="w-11 h-11 rounded-full overflow-hidden border border-white/[0.12] bg-[#080808] shrink-0 flex items-center justify-center"
+                  >
                     {!badgeImgFailed ? (
                       <img
                         src={PERSONAL_INFO.badgePortraitUrl}
                         alt={PERSONAL_INFO.fullName}
                         referrerPolicy="no-referrer"
                         onError={() => setBadgeImgFailed(true)}
-                        className="w-full h-full object-cover object-[58%_15%]"
+                        className="w-full h-full object-cover object-[50%_20%] scale-[1.22] -translate-x-[9.5%] translate-y-[9.5%] select-none"
                       />
                     ) : (
                       <Award className="w-5 h-5 text-[#FF5A1F]" aria-hidden="true" />
@@ -228,91 +230,101 @@ export function HeroSection({ onHireMe }: HeroSectionProps) {
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.62, delay: 0.14, ease: EXPO_EASE }}
-            className="lg:col-span-6 flex items-center justify-center"
+            className="relative z-20 lg:col-span-6 mt-2 sm:mt-4 lg:mt-0 flex items-center justify-center"
           >
-            <div
-              data-testid="hero-orbit-stage"
-              className="orbit-stage relative w-[332px] sm:w-[480px] md:w-[520px] lg:w-[464px] xl:w-[540px] aspect-square flex items-center justify-center"
+            <motion.div
+              data-testid="hero-portrait-parallax"
+              style={
+                shouldReduceMotion
+                  ? undefined
+                  : { y: portraitY, scale: portraitScale }
+              }
+              className="flex items-center justify-center"
             >
-              {/* Warm burnt-orange glow strictly behind the character */}
               <div
-                aria-hidden="true"
-                className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(255,90,31,0.36)_0%,rgba(74,25,5,0.42)_44%,transparent_72%)]"
-              />
-
-              {/* Concentric Orbital Rings behind foreground portrait */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-[1.5%] z-10 rounded-full border border-white/[0.06]"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-[6%] z-10 rounded-full border border-white/[0.12]"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-[11%] z-10 rounded-full border border-white/[0.08]"
-              />
-
-              {/* Foreground Central Hero Avatar (strict 1:1 circle, 360-372px on tablet/desktop) */}
-              <div
-                data-testid="hero-avatar-frame"
-                className="relative z-20 w-[216px] sm:w-[320px] md:w-[360px] lg:w-[320px] xl:w-[372px] aspect-square rounded-full overflow-hidden border border-white/[0.18] bg-[#080808] flex items-center justify-center shadow-[0_0_40px_rgba(0,0,0,0.65)]"
+                data-testid="hero-orbit-stage"
+                className="orbit-stage relative w-[304px] sm:w-[460px] md:w-[500px] lg:w-[448px] xl:w-[510px] aspect-square flex items-center justify-center"
               >
-                {!heroImgFailed ? (
-                  <img
-                    src={PERSONAL_INFO.heroAvatarUrl}
-                    alt="Portrait of Abdullah Maruf Orewole"
-                    referrerPolicy="no-referrer"
-                    onError={() => setHeroImgFailed(true)}
-                    className="w-full h-full object-cover object-[50%_20%] scale-[1.22] -translate-x-[9.5%] translate-y-[9.5%] select-none"
-                  />
-                ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center text-center p-6">
-                    <span className="font-display text-4xl font-extrabold text-[#FF5A1F]">
-                      AO
-                    </span>
-                    <span className="mt-2 text-sm text-[#A3A3A3]">
-                      Product Designer &amp; Frontend Developer
-                    </span>
-                  </div>
-                )}
-              </div>
+                {/* Warm burnt-orange glow strictly behind the character */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(255,90,31,0.36)_0%,rgba(74,25,5,0.42)_44%,transparent_72%)]"
+                />
 
-              {/* Continuously Revolving Orbital Ring of Tech Stack Badges */}
-              <div
-                data-testid="hero-orbit-ring"
-                className="orbit-spin pointer-events-none absolute inset-0 z-30"
-              >
-                {ORBIT_BADGES.map(({ id, label, Icon }, index) => {
-                  const { leftPercent, topPercent } = computeOrbitPosition(
-                    index,
-                    ORBIT_BADGES.length,
-                    44
-                  );
-                  return (
-                    <div
-                      key={id}
-                      style={{ left: `${leftPercent}%`, top: `${topPercent}%` }}
-                      className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2"
-                    >
+                {/* Concentric Orbital Rings behind foreground portrait */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-[1.5%] z-10 rounded-full border border-white/[0.06]"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-[6%] z-10 rounded-full border border-white/[0.12]"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-[11%] z-10 rounded-full border border-white/[0.08]"
+                />
+
+                {/* Foreground Central Hero Avatar (strict 1:1 circle, 228px on mobile -> 368px on xl) */}
+                <div
+                  data-testid="hero-avatar-frame"
+                  className="relative z-20 w-[228px] sm:w-[320px] md:w-[350px] lg:w-[310px] xl:w-[368px] aspect-square rounded-full overflow-hidden border border-white/[0.18] bg-[#080808] flex items-center justify-center shadow-[0_0_40px_rgba(0,0,0,0.65)]"
+                >
+                  {!heroImgFailed ? (
+                    <img
+                      src={PERSONAL_INFO.heroAvatarUrl}
+                      alt="Portrait of Abdullah Maruf Orewole"
+                      referrerPolicy="no-referrer"
+                      onError={() => setHeroImgFailed(true)}
+                      className="w-full h-full object-cover object-[50%_20%] scale-[1.22] -translate-x-[9.5%] translate-y-[9.5%] select-none"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center text-center p-6">
+                      <span className="font-display text-4xl font-extrabold text-[#FF5A1F]">
+                        AO
+                      </span>
+                      <span className="mt-2 text-sm text-[#A3A3A3]">
+                        Product Designer &amp; Frontend Developer
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Continuously Revolving Orbital Ring of Tech Stack Badges */}
+                <div
+                  data-testid="hero-orbit-ring"
+                  className="orbit-spin pointer-events-none absolute inset-0 z-30"
+                >
+                  {ORBIT_BADGES.map(({ id, label, Icon }, index) => {
+                    const { leftPercent, topPercent } = computeOrbitPosition(
+                      index,
+                      ORBIT_BADGES.length,
+                      44.4
+                    );
+                    return (
                       <div
-                        data-testid={`orbit-badge-${id}`}
-                        className="orbit-counter-spin"
+                        key={id}
+                        style={{ left: `${leftPercent}%`, top: `${topPercent}%` }}
+                        className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2"
                       >
                         <div
-                          title={label}
-                          className="orbit-badge group flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/[0.04] backdrop-blur-md border border-white/[0.12] hover:border-[#FF5A1F]/60 hover:scale-[1.12] transition-[transform,border-color] duration-200 ease-out cursor-default"
+                          data-testid={`orbit-badge-${id}`}
+                          className="orbit-counter-spin"
                         >
-                          <Icon />
-                          <span className="sr-only">{label}</span>
+                          <div
+                            title={label}
+                            className="orbit-badge group flex items-center justify-center w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-white/[0.04] backdrop-blur-md border border-white/[0.12] hover:border-[#FF5A1F]/60 hover:scale-[1.12] transition-[transform,border-color] duration-200 ease-out cursor-default"
+                          >
+                            <Icon />
+                            <span className="sr-only">{label}</span>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            </motion.div>
           </motion.div>
         </div>
       </div>

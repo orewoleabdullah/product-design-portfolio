@@ -4,40 +4,47 @@ import { motion, useReducedMotion } from 'motion/react';
 import { ABOUT_CONTENT, PERSONAL_INFO } from '../data/portfolio';
 import {
   EXPO_EASE,
+  ScrubbedDivider,
   SectionHeadingReveal,
   SPRING_UI,
+  useResponsiveSlideOffset,
   VIEWPORT_ONCE,
 } from './MotionPrimitives';
 
 export function AboutSection() {
   const shouldReduceMotion = useReducedMotion();
+  const slideOffset = useResponsiveSlideOffset(18, 12);
 
   return (
     <section
       id="about"
       aria-label="About and working philosophy"
-      className="relative bg-[#080808] py-20 sm:py-24 border-t border-white/[0.08]"
+      className="relative bg-[#080808] py-16 sm:py-20 md:py-28"
     >
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+      <ScrubbedDivider className="absolute top-0 inset-x-0" />
+
+      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 md:px-12 lg:px-20">
         <SectionHeadingReveal
           kicker={`ABOUT · ${PERSONAL_INFO.studioName.toUpperCase()}`}
           whiteText="Building with purpose"
           mutedText="and craft."
           copy={PERSONAL_INFO.philosophyTagline}
-          className="max-w-2xl mb-12"
+          className="max-w-2xl mb-10 sm:mb-12"
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 md:gap-8">
           {/* Left Card: My Story */}
           <motion.article
             data-testid="about-story-card"
             initial={
-              shouldReduceMotion ? false : { opacity: 0, y: 22, scale: 0.98 }
+              shouldReduceMotion
+                ? false
+                : { opacity: 0, x: -slideOffset, y: 12 }
             }
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            whileInView={{ opacity: 1, x: 0, y: 0 }}
             viewport={VIEWPORT_ONCE}
             transition={SPRING_UI}
-            className="glass-surface rounded-[20px] p-6 sm:p-8 flex flex-col justify-between"
+            className="glass-surface rounded-[20px] p-6 sm:p-7 md:p-8 h-full flex flex-col justify-between"
           >
             <div>
               <div className="flex items-center gap-3.5 mb-6">
@@ -77,12 +84,14 @@ export function AboutSection() {
           <motion.article
             data-testid="about-philosophy-card"
             initial={
-              shouldReduceMotion ? false : { opacity: 0, y: 22, scale: 0.98 }
+              shouldReduceMotion
+                ? false
+                : { opacity: 0, x: slideOffset, y: 12 }
             }
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            whileInView={{ opacity: 1, x: 0, y: 0 }}
             viewport={VIEWPORT_ONCE}
             transition={{ ...SPRING_UI, delay: 0.08 }}
-            className="glass-surface rounded-[20px] p-6 sm:p-8 flex flex-col justify-between"
+            className="glass-surface rounded-[20px] p-6 sm:p-7 md:p-8 h-full flex flex-col justify-between"
           >
             <div>
               <div className="flex items-center gap-3.5 mb-6">

@@ -1,11 +1,23 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Github, Globe, Instagram, Linkedin, Mail } from 'lucide-react';
+import { motion, useInView, useReducedMotion } from 'motion/react';
 import { NAV_LINKS, PERSONAL_INFO, PROJECTS } from '../data/portfolio';
+import { EXPO_EASE, ScrubbedDivider } from './MotionPrimitives';
 
 const WORDMARK_LETTERS = ['a', 'b', 'd', 'u', 'l', 'l', 'a', 'h'] as const;
 
-export function FooterSection() {
+interface FooterSectionProps {
+  onNavigate?: (sectionId: string) => void;
+}
+
+export function FooterSection({ onNavigate }: FooterSectionProps) {
   const [activeTapIndex, setActiveTapIndex] = useState<number | null>(null);
+  const wordmarkRef = useRef<HTMLDivElement | null>(null);
+  const shouldReduceMotion = useReducedMotion();
+  const isWordmarkInView = useInView(wordmarkRef, {
+    once: true,
+    amount: 0.35,
+  });
   const flagshipProjects = PROJECTS.filter((project) => project.featured);
 
   const handleTapLetter = (index: number) => {
@@ -15,15 +27,27 @@ export function FooterSection() {
     }, 420);
   };
 
+  const handleInternalLink = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    sectionId: string
+  ) => {
+    if (!onNavigate) return;
+    event.preventDefault();
+    onNavigate(sectionId);
+  };
+
   return (
-    <footer className="bg-[#080808] border-t border-white/[0.08] pt-16 pb-10 sm:pt-20 overflow-x-clip">
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+    <footer className="relative bg-[#080808] py-16 sm:py-20 overflow-x-clip">
+      <ScrubbedDivider className="absolute top-0 inset-x-0" />
+
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 md:px-12 lg:px-20">
         {/* Top Row: Clean Minimal Footer Columns */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12">
           {/* Left Column: Brand + Short Bio */}
           <div className="md:col-span-5 space-y-4">
             <a
               href="#home"
+              onClick={(e) => handleInternalLink(e, 'home')}
               className="inline-block font-display text-xl sm:text-2xl font-extrabold tracking-[-0.03em] text-white hover:text-[#FF5A1F] transition-colors duration-150 ease-out"
             >
               {PERSONAL_INFO.brand}
@@ -51,6 +75,7 @@ export function FooterSection() {
                   <li key={link.id}>
                     <a
                       href={link.href}
+                      onClick={(e) => handleInternalLink(e, link.id)}
                       className="hover:text-white transition-colors duration-150 ease-out whitespace-nowrap"
                     >
                       {link.label}
@@ -60,6 +85,7 @@ export function FooterSection() {
                 <li>
                   <a
                     href="#about"
+                    onClick={(e) => handleInternalLink(e, 'about')}
                     className="hover:text-white transition-colors duration-150 ease-out whitespace-nowrap"
                   >
                     About
@@ -68,6 +94,7 @@ export function FooterSection() {
                 <li>
                   <a
                     href="#contact-form"
+                    onClick={(e) => handleInternalLink(e, 'contact-form')}
                     className="hover:text-white transition-colors duration-150 ease-out whitespace-nowrap"
                   >
                     Send Message
@@ -154,26 +181,42 @@ export function FooterSection() {
           </div>
         </div>
 
-        {/* Giant Oversized Interactive Wordmark */}
+        {/* Giant Oversized Interactive Wordmark with One-Time Viewport Wave Ripple */}
         <div className="mt-14 sm:mt-20 pt-10 pb-4 sm:pb-6 overflow-visible">
           <div
+            ref={wordmarkRef}
             role="heading"
             aria-level={2}
             aria-label="abdullah"
             data-testid="footer-wordmark"
-            className="flex items-baseline justify-center w-full text-[clamp(2.25rem,12.5vw,5.5rem)] font-display font-extrabold tracking-[-0.045em] leading-[0.86] text-white select-none sm:text-[clamp(3.5rem,14.5vw,13.25rem)]"
+            data-wave-triggered={isWordmarkInView ? 'true' : 'false'}
+            className="flex items-baseline justify-center w-full text-[clamp(2.6rem,13.2vw,11.2rem)] font-display font-extrabold tracking-[-0.045em] leading-[0.86] text-white select-none"
           >
             {WORDMARK_LETTERS.map((letter, index) => (
-              <span
+              <motion.span
                 key={`${letter}-${index}`}
-                data-letter={letter}
-                onClick={() => handleTapLetter(index)}
-                className={`footer-wordmark-letter ${
-                  activeTapIndex === index ? 'is-jumped' : ''
-                }`.trim()}
+                className="inline-block"
+                animate={
+                  isWordmarkInView && !shouldReduceMotion
+                    ? { y: [0, -14, 0] }
+                    : undefined
+                }
+                transition={{
+                  duration: 0.52,
+                  delay: index * 0.035,
+                  ease: EXPO_EASE,
+                }}
               >
-                {letter}
-              </span>
+                <span
+                  data-letter={letter}
+                  onClick={() => handleTapLetter(index)}
+                  className={`footer-wordmark-letter ${
+                    activeTapIndex === index ? 'is-jumped' : ''
+                  }`.trim()}
+                >
+                  {letter}
+                </span>
+              </motion.span>
             ))}
           </div>
         </div>
@@ -193,13 +236,13 @@ export function FooterSection() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <a
               href={PERSONAL_INFO.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub"
-              className="p-1.5 text-[#A3A3A3] hover:text-white transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] rounded-md"
+              className="inline-flex items-center justify-center w-11 h-11 text-[#A3A3A3] hover:text-white transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] rounded-xl"
             >
               <Github className="w-4 h-4" aria-hidden="true" />
             </a>
@@ -208,7 +251,7 @@ export function FooterSection() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn"
-              className="p-1.5 text-[#A3A3A3] hover:text-white transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] rounded-md"
+              className="inline-flex items-center justify-center w-11 h-11 text-[#A3A3A3] hover:text-white transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] rounded-xl"
             >
               <Linkedin className="w-4 h-4" aria-hidden="true" />
             </a>
@@ -217,7 +260,7 @@ export function FooterSection() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="About.me"
-              className="p-1.5 text-[#A3A3A3] hover:text-white transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] rounded-md"
+              className="inline-flex items-center justify-center w-11 h-11 text-[#A3A3A3] hover:text-white transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] rounded-xl"
             >
               <Globe className="w-4 h-4" aria-hidden="true" />
             </a>
@@ -226,14 +269,14 @@ export function FooterSection() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram"
-              className="p-1.5 text-[#A3A3A3] hover:text-white transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] rounded-md"
+              className="inline-flex items-center justify-center w-11 h-11 text-[#A3A3A3] hover:text-white transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] rounded-xl"
             >
               <Instagram className="w-4 h-4" aria-hidden="true" />
             </a>
             <a
               href={`mailto:${PERSONAL_INFO.email}`}
               aria-label="Email"
-              className="p-1.5 text-[#A3A3A3] hover:text-white transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] rounded-md"
+              className="inline-flex items-center justify-center w-11 h-11 text-[#A3A3A3] hover:text-white transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] rounded-xl"
             >
               <Mail className="w-4 h-4" aria-hidden="true" />
             </a>

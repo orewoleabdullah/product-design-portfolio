@@ -48,18 +48,38 @@ test('getVisibleProjects shows 4 flagship projects by default and 6 when expande
   );
 });
 
-test('MORE_EXPLORATIONS features AI/ML Exploration and excludes Ilé, Konect, CampusHub, and Money Wise', () => {
-  assert.equal(MORE_EXPLORATIONS.length, 1);
-  const item = MORE_EXPLORATIONS[0];
-  assert.match(item.title, /AI\/ML Exploration/i);
-  assert.equal(item.metadata, 'Artificial Intelligence · Machine Learning');
-  assert.deepEqual(item.tags, [
+test('MORE_EXPLORATIONS includes 3 balanced cards (AI/ML, Mobile Applications, Full-Stack Systems) and excludes removed items', () => {
+  assert.equal(MORE_EXPLORATIONS.length, 3);
+
+  const [aiml, mobile, fullstack] = MORE_EXPLORATIONS;
+  assert.match(aiml.title, /AI\/ML Exploration/i);
+  assert.equal(aiml.metadata, 'Artificial Intelligence · Machine Learning');
+  assert.deepEqual(aiml.tags, [
     'AI Chatbots',
     'Computer Vision',
     'Machine Learning',
     'Python',
-    'IBM AI Track',
   ]);
+
+  assert.match(mobile.title, /Mobile Applications/i);
+  assert.equal(mobile.metadata, 'Mobile Development · Android');
+  assert.deepEqual(mobile.tags, [
+    'Kotlin',
+    'Jetpack Compose',
+    'Android SDK',
+    'Offline-First',
+  ]);
+
+  assert.match(fullstack.title, /Full-Stack Systems/i);
+  assert.equal(fullstack.metadata, 'Full-Stack · Backend & Databases');
+  assert.deepEqual(fullstack.tags, [
+    'Python',
+    'Flask',
+    'SQLite',
+    'Next.js',
+    'API Design',
+  ]);
+
   const allTitles = MORE_EXPLORATIONS.map((entry) => entry.title).join(' ');
   assert.ok(!/ilé|konect|campushub|money wise/i.test(allTitles));
 });
@@ -231,3 +251,28 @@ test('Skill cards align with marquee, achievements include dates and exclude Asp
   ).join(' ');
   assert.ok(!/markazud|assembly of muslim|pre-series/i.test(communityText));
 });
+
+test('stepMarqueeProgress wraps seamlessly in [-50, 0) and accelerates with scroll velocity', async () => {
+  const { stepMarqueeProgress } = await import('./portfolioLogic');
+
+  const baseStep = stepMarqueeProgress(0, 'left', 50, 28, 0);
+  const boostedStep = stepMarqueeProgress(0, 'left', 50, 28, 2);
+  assert.ok(baseStep < 0 && baseStep > -50);
+  assert.ok(Math.abs(boostedStep) > Math.abs(baseStep));
+
+  const wrappedLeft = stepMarqueeProgress(-49.98, 'left', 50, 28, 1);
+  assert.ok(wrappedLeft <= 0 && wrappedLeft > -50);
+
+  const wrappedRight = stepMarqueeProgress(-0.01, 'right', 50, 32, 1);
+  assert.ok(wrappedRight < 0 && wrappedRight >= -50);
+});
+
+test('computeTimelineDotThreshold returns monotonically increasing normalized thresholds', async () => {
+  const { computeTimelineDotThreshold } = await import('./portfolioLogic');
+  const first = computeTimelineDotThreshold(0, 3);
+  const second = computeTimelineDotThreshold(1, 3);
+  const third = computeTimelineDotThreshold(2, 3);
+  assert.ok(first > 0 && first < second && second < third && third < 1);
+  assert.equal(computeTimelineDotThreshold(0, 1), 0.12);
+});
+

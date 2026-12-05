@@ -1,13 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Matter from 'matter-js';
 import { ArrowRight } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { PERSONAL_INFO } from '../data/portfolio';
 import {
   buildPhysicsShapeDescriptors,
   type PhysicsShapeDescriptor,
   type PhysicsShapeFinish,
 } from '../utils/physicsShapes';
-import { MagneticWrapper, SectionHeadingReveal } from './MotionPrimitives';
+import {
+  EXPO_EASE,
+  MagneticWrapper,
+  ScrubbedDivider,
+  SectionHeadingReveal,
+  VIEWPORT_ONCE,
+} from './MotionPrimitives';
 
 interface PhysicsPlaygroundSectionProps {
   onSayHi: () => void;
@@ -271,6 +278,7 @@ export function PhysicsPlaygroundSection({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [hasDropped, setHasDropped] = useState(false);
   const [shapeCount, setShapeCount] = useState(14);
+  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -738,8 +746,9 @@ export function PhysicsPlaygroundSection({
     const resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(section);
 
-    // Scroll-triggered drop-in via IntersectionObserver
+    // Two-beat scroll-triggered drop-in: +200ms after section headline/CTAs enter view
     let observer: IntersectionObserver | null = null;
+    let dropTimerId: number | null = null;
     if (reducedMotion) {
       spawnShapes(true);
     } else if (typeof IntersectionObserver !== 'undefined') {
@@ -747,13 +756,15 @@ export function PhysicsPlaygroundSection({
         (entries) => {
           for (const entry of entries) {
             if (entry.isIntersecting) {
-              spawnShapes(false);
               observer?.disconnect();
+              dropTimerId = window.setTimeout(() => {
+                spawnShapes(false);
+              }, 200);
               break;
             }
           }
         },
-        { threshold: 0.2 }
+        { threshold: 0.18 }
       );
       observer.observe(section);
     } else {
@@ -821,6 +832,9 @@ export function PhysicsPlaygroundSection({
 
     return () => {
       cancelAnimationFrame(rafId);
+      if (dropTimerId !== null) {
+        window.clearTimeout(dropTimerId);
+      }
       observer?.disconnect();
       resizeObserver.disconnect();
       canvas.removeEventListener('pointerdown', handlePointerDown);
@@ -844,8 +858,10 @@ export function PhysicsPlaygroundSection({
       data-physics-dropped={hasDropped ? 'true' : 'false'}
       data-shape-count={shapeCount}
       aria-label="Interactive physics contact playground"
-      className="physics-playground relative bg-[#080808] border-t border-white/[0.08] min-h-[85vh] flex flex-col items-center justify-center overflow-hidden py-24 sm:py-28"
+      className="physics-playground relative bg-[#080808] min-h-[85dvh] flex flex-col items-center justify-center overflow-hidden py-16 sm:py-20 md:py-28"
     >
+      <ScrubbedDivider className="absolute top-0 inset-x-0 z-20" />
+
       {/* Interactive Matter.js Canvas */}
       <canvas
         ref={canvasRef}
@@ -854,51 +870,58 @@ export function PhysicsPlaygroundSection({
         className="physics-playground-canvas absolute inset-0 w-full h-full z-10 block select-none touch-pan-y"
       />
 
-      {/* Centered Editorial Headline & CTA Pills */}
-      <div className="physics-playground-content relative z-20 mx-auto max-w-[960px] px-4 sm:px-6 text-center pointer-events-none pb-32 sm:pb-24">
+      {/* Beat 1: Centered Editorial Headline & CTA Pills (0ms-250ms) */}
+      <div className="physics-playground-content relative z-20 mx-auto max-w-7xl px-5 sm:px-8 md:px-12 lg:px-20 text-center pointer-events-none pb-32 sm:pb-24">
         <SectionHeadingReveal
           whiteText="Got a problem"
           mutedText="worth fixing?"
           copy="Tell me what you are working on. I would love to hear about it."
-          headingClassName="text-4xl sm:text-6xl lg:text-[4.85rem]"
+          headingClassName="text-[clamp(2.35rem,8.5vw,4.85rem)]"
           copyClassName="mt-5 max-w-md"
           centered
         />
 
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5 pointer-events-auto">
-          <MagneticWrapper>
-            <button
-              type="button"
-              onClick={onSayHi}
-              className="inline-flex items-center gap-3 pl-5 pr-2 py-2 rounded-full bg-white hover:bg-white/90 text-sm font-semibold text-[#080808] transition-colors duration-150 ease-out whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
+        <motion.div
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={VIEWPORT_ONCE}
+          transition={{ duration: 0.48, delay: 0.12, ease: EXPO_EASE }}
+        >
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3 pointer-events-auto">
+            <MagneticWrapper>
+              <button
+                type="button"
+                onClick={onSayHi}
+                className="inline-flex items-center gap-3 min-h-[44px] pl-5 pr-2 py-2 rounded-full bg-white hover:bg-white/90 text-sm font-semibold text-[#080808] transition-colors duration-150 ease-out whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
+              >
+                <span>Say hi</span>
+                <span
+                  aria-hidden="true"
+                  className="w-7 h-7 rounded-full bg-[#FF5A1F] text-white flex items-center justify-center shrink-0"
+                >
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </span>
+              </button>
+            </MagneticWrapper>
+
+            <a
+              href={`mailto:${PERSONAL_INFO.email}`}
+              className="inline-flex items-center gap-3 min-h-[44px] pl-5 pr-2 py-2 rounded-full border border-white/[0.14] bg-[#0D0D0D]/90 hover:border-[#FF5A1F]/60 text-sm font-medium text-white transition-colors duration-150 ease-out whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
             >
-              <span>Say hi</span>
+              <span>{PERSONAL_INFO.email}</span>
               <span
                 aria-hidden="true"
                 className="w-7 h-7 rounded-full bg-[#FF5A1F] text-white flex items-center justify-center shrink-0"
               >
                 <ArrowRight className="w-3.5 h-3.5" />
               </span>
-            </button>
-          </MagneticWrapper>
+            </a>
+          </div>
 
-          <a
-            href={`mailto:${PERSONAL_INFO.email}`}
-            className="inline-flex items-center gap-3 pl-5 pr-2 py-2 rounded-full border border-white/[0.14] bg-[#0D0D0D]/90 hover:border-[#FF5A1F]/60 text-sm font-medium text-white transition-colors duration-150 ease-out whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
-          >
-            <span>{PERSONAL_INFO.email}</span>
-            <span
-              aria-hidden="true"
-              className="w-7 h-7 rounded-full bg-[#FF5A1F] text-white flex items-center justify-center shrink-0"
-            >
-              <ArrowRight className="w-3.5 h-3.5" />
-            </span>
-          </a>
-        </div>
-
-        <p className="mt-8 text-[11px] font-medium uppercase tracking-[0.15em] text-[#737373]">
-          GRAB A SHAPE AND THROW IT
-        </p>
+          <p className="mt-8 text-[11px] font-medium uppercase tracking-[0.15em] text-[#737373]">
+            GRAB A SHAPE AND THROW IT
+          </p>
+        </motion.div>
       </div>
     </section>
   );

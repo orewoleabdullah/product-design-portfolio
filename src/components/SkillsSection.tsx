@@ -5,8 +5,8 @@ import { SKILL_GROUPS } from '../data/portfolio';
 import { BRAND_TOOL_ICONS } from './BrandToolIcons';
 import {
   EXPO_EASE,
+  ScrubbedDivider,
   SectionHeadingReveal,
-  SPRING_UI,
   VIEWPORT_ONCE,
 } from './MotionPrimitives';
 
@@ -23,36 +23,39 @@ export function SkillsSection() {
   return (
     <section
       id="skills"
-      className="relative bg-[#080808] py-24 sm:py-28 border-t border-white/[0.08]"
+      className="relative bg-[#080808] py-16 sm:py-20 md:py-28"
     >
-      <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+      <ScrubbedDivider className="absolute top-0 inset-x-0" />
+
+      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 md:px-12 lg:px-20">
         <SectionHeadingReveal
           kicker="CAPABILITIES"
           whiteText="Technical stack"
           mutedText="and core craft."
           copy="Product design systems, responsive frontend code, native Android, and applied AI workflows."
-          className="max-w-2xl mb-12"
+          className="max-w-2xl mb-10 sm:mb-12"
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 md:gap-8">
           {SKILL_GROUPS.map((group, index) => {
             const Icon = GROUP_ICONS[group.id] || Code2;
+            const cardDelay = index * 0.075;
 
             return (
               <motion.div
                 key={group.id}
                 data-testid={`skill-card-${group.id}`}
-                initial={
-                  shouldReduceMotion
-                    ? false
-                    : { opacity: 0, y: 22, scale: 0.97 }
-                }
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 viewport={VIEWPORT_ONCE}
-                transition={{ ...SPRING_UI, delay: index * 0.065 }}
-                className="flex"
+                transition={{
+                  duration: 0.55,
+                  delay: cardDelay,
+                  ease: EXPO_EASE,
+                }}
+                className="flex h-full"
               >
-                <div className="glass-surface rounded-[20px] p-6 sm:p-7 w-full">
+                <div className="glass-surface rounded-[20px] p-6 sm:p-7 md:p-8 w-full h-full flex flex-col justify-between">
                   <div className="flex items-start gap-3.5 mb-6">
                     <div className="w-10 h-10 rounded-xl bg-white/[0.03] border border-white/[0.12] flex items-center justify-center text-[#FF5A1F] shrink-0">
                       <Icon className="w-5 h-5" aria-hidden="true" />
@@ -67,8 +70,20 @@ export function SkillsSection() {
                     </div>
                   </div>
 
-                  <ul
+                  <motion.ul
                     data-testid={`skill-pills-${group.id}`}
+                    initial={shouldReduceMotion ? 'visible' : 'hidden'}
+                    whileInView="visible"
+                    viewport={VIEWPORT_ONCE}
+                    variants={{
+                      hidden: {},
+                      visible: {
+                        transition: {
+                          delayChildren: shouldReduceMotion ? 0 : cardDelay + 0.12,
+                          staggerChildren: shouldReduceMotion ? 0 : 0.03,
+                        },
+                      },
+                    }}
                     className="flex flex-wrap gap-2.5"
                   >
                     {group.items.map((item) => {
@@ -76,8 +91,15 @@ export function SkillsSection() {
                       return (
                         <motion.li
                           key={item.name}
+                          variants={{
+                            hidden: { opacity: 0, y: 10 },
+                            visible: {
+                              opacity: 1,
+                              y: 0,
+                              transition: { duration: 0.36, ease: EXPO_EASE },
+                            },
+                          }}
                           whileHover={shouldReduceMotion ? undefined : { y: -2 }}
-                          transition={{ duration: 0.16, ease: EXPO_EASE }}
                           className="group/pill rounded-xl border border-white/[0.06] bg-white/[0.015] px-3.5 py-2.5 inline-flex items-center gap-2.5 transition-colors duration-150 hover:border-[#FF5A1F]/70 cursor-default"
                         >
                           {ToolIcon && (
@@ -91,7 +113,7 @@ export function SkillsSection() {
                         </motion.li>
                       );
                     })}
-                  </ul>
+                  </motion.ul>
                 </div>
               </motion.div>
             );

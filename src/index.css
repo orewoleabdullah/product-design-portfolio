@@ -13,13 +13,27 @@
     background-color: #080808;
     color: #ffffff;
     scroll-behavior: smooth;
-    scroll-padding-top: 5.25rem;
+    scroll-padding-top: 5.5rem;
     overflow-x: clip;
   }
 
-  body {
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  body,
+  #root {
     background-color: #080808;
-    min-height: 100vh;
+    min-height: 100dvh;
     overflow-x: clip;
   }
 
@@ -104,9 +118,9 @@
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  min-height: 2.4rem;
+  min-height: 2.75rem;
   border-radius: 9999px;
-  padding: 0.55rem 1rem;
+  padding: 0.625rem 1.05rem;
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1;
@@ -189,19 +203,6 @@
   will-change: transform;
 }
 
-.tool-ticker-track--left {
-  animation: ticker-scroll-left 28s linear infinite;
-}
-
-.tool-ticker-track--right {
-  animation: ticker-scroll-right 32s linear infinite;
-}
-
-.tool-ticker-row:has(.tool-ticker-item:hover) .tool-ticker-track,
-.tool-ticker-row:hover .tool-ticker-track {
-  animation-play-state: paused;
-}
-
 .tool-ticker-group {
   display: flex;
   flex: none;
@@ -242,24 +243,6 @@
 
 .tool-ticker-item:hover .tool-ticker-icon {
   color: #ff5a1f;
-}
-
-@keyframes ticker-scroll-left {
-  0% {
-    transform: translate3d(0%, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-@keyframes ticker-scroll-right {
-  0% {
-    transform: translate3d(-50%, 0, 0);
-  }
-  100% {
-    transform: translate3d(0%, 0, 0);
-  }
 }
 
 .cursor-draw-track {

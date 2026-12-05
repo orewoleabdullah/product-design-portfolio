@@ -196,3 +196,42 @@ export function checkSkillMarqueeAlignment(
     missingFromSkillCards,
   };
 }
+
+export function stepMarqueeProgress(
+  currentPercent: number,
+  direction: 'left' | 'right',
+  deltaMs: number,
+  durationSeconds: number,
+  velocityBoost = 0
+): number {
+  if (durationSeconds <= 0 || deltaMs <= 0) {
+    return currentPercent;
+  }
+
+  const clampedDeltaSec = Math.min(Math.max(deltaMs, 0), 50) / 1000;
+  const clampedBoost = Math.max(0, Math.min(3.5, velocityBoost));
+  const step = (50 / durationSeconds) * clampedDeltaSec * (1 + clampedBoost);
+
+  let next =
+    direction === 'left' ? currentPercent - step : currentPercent + step;
+
+  if (direction === 'left') {
+    while (next <= -50) next += 50;
+    while (next > 0) next -= 50;
+  } else {
+    while (next >= 0) next -= 50;
+    while (next < -50) next += 50;
+  }
+
+  return Number(next.toFixed(4));
+}
+
+export function computeTimelineDotThreshold(
+  index: number,
+  total: number
+): number {
+  if (total <= 1) return 0.12;
+  const clampedIndex = Math.max(0, Math.min(total - 1, index));
+  return Number((0.08 + (clampedIndex / (total - 1)) * 0.76).toFixed(3));
+}
+

@@ -1,10 +1,12 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   motion,
+  useInView,
   useMotionValue,
   useReducedMotion,
   useScroll,
   useSpring,
+  useTransform,
 } from 'motion/react';
 import { computeMagneticOffset } from '../utils/portfolioLogic';
 
@@ -19,8 +21,28 @@ export const SPRING_UI = {
 
 export const VIEWPORT_ONCE = {
   once: true,
-  amount: 0.15,
+  amount: 0.18,
 } as const;
+
+export function useResponsiveSlideOffset(
+  desktopOffset = 18,
+  mobileOffset = 12
+): number {
+  const [offset, setOffset] = useState(mobileOffset);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mediaQuery = window.matchMedia('(min-width: 768px)');
+    const syncOffset = () => {
+      setOffset(mediaQuery.matches ? desktopOffset : mobileOffset);
+    };
+    syncOffset();
+    mediaQuery.addEventListener('change', syncOffset);
+    return () => mediaQuery.removeEventListener('change', syncOffset);
+  }, [desktopOffset, mobileOffset]);
+
+  return offset;
+}
 
 export function ScrollProgressBar() {
   const { scrollYProgress } = useScroll();
@@ -40,6 +62,41 @@ export function ScrollProgressBar() {
   );
 }
 
+interface ScrubbedDividerProps {
+  className?: string;
+}
+
+export function ScrubbedDivider({ className = '' }: ScrubbedDividerProps) {
+  const ruleRef = useRef<HTMLDivElement | null>(null);
+  const shouldReduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ruleRef,
+    offset: ['start 96%', 'start 66%'],
+  });
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 240,
+    damping: 30,
+    restDelta: 0.001,
+  });
+  const scaleX = useTransform(smoothProgress, [0, 1], [0.2, 1]);
+
+  return (
+    <div
+      ref={ruleRef}
+      aria-hidden="true"
+      className={`pointer-events-none w-full overflow-hidden ${className}`.trim()}
+    >
+      <motion.div
+        data-testid="scrubbed-divider"
+        style={{
+          scaleX: shouldReduceMotion ? 1 : scaleX,
+        }}
+        className="h-px w-full origin-center bg-[rgba(255,255,255,0.1)]"
+      />
+    </div>
+  );
+}
+
 interface SectionHeadingRevealProps {
   kicker?: string;
   whiteText: string;
@@ -56,21 +113,23 @@ export function SectionHeadingReveal({
   whiteText,
   mutedText,
   copy,
-  headingClassName = 'text-3xl sm:text-4xl lg:text-5xl',
+  headingClassName = 'text-[clamp(1.85rem,5vw,3rem)]',
   copyClassName = 'mt-4',
   className = '',
   centered = false,
 }: SectionHeadingRevealProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const isInView = useInView(containerRef, { once: true, amount: 0.08 });
   const shouldReduceMotion = useReducedMotion();
+  const revealed = Boolean(shouldReduceMotion) || isInView;
 
   return (
-    <div className={className}>
+    <div ref={containerRef} className={className}>
       {kicker && (
         <motion.p
           initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={VIEWPORT_ONCE}
-          transition={{ duration: 0.42, ease: EXPO_EASE }}
+          animate={revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+          transition={{ duration: 0.45, ease: EXPO_EASE }}
           className="section-kicker mb-3"
         >
           {kicker}
@@ -78,36 +137,45 @@ export function SectionHeadingReveal({
       )}
 
       <h2 className={`section-heading font-display ${headingClassName}`}>
-        <span className="inline-block overflow-hidden align-bottom">
-          <motion.span
-            className="inline-block"
-            initial={shouldReduceMotion ? false : { y: 28, opacity: 0 }}
-            whileInView={{ y: 0, opacity: 1 }}
-            viewport={VIEWPORT_ONCE}
-            transition={{ duration: 0.55, ease: EXPO_EASE }}
-          >
-            {whiteText}
-          </motion.span>
-        </span>{' '}
-        <span className="inline-block overflow-hidden align-bottom">
-          <motion.span
-            className="section-heading-muted inline-block"
-            initial={shouldReduceMotion ? false : { y: 28, opacity: 0 }}
-            whileInView={{ y: 0, opacity: 1 }}
-            viewport={VIEWPORT_ONCE}
-            transition={{ duration: 0.55, delay: 0.08, ease: EXPO_EASE }}
-          >
-            {mutedText}
-          </motion.span>
-        </span>
+        <motion.span
+          className="inline-block"
+          initial={
+            shouldReduceMotion
+              ? false
+              : { clipPath: 'inset(0% 0% 100% 0%)', y: 26, opacity: 0 }
+          }
+          animate={
+            revealed
+              ? { clipPath: 'inset(0% 0% 0% 0%)', y: 0, opacity: 1 }
+              : { clipPath: 'inset(0% 0% 100% 0%)', y: 26, opacity: 0 }
+          }
+          transition={{ duration: 0.65, ease: EXPO_EASE }}
+        >
+          {whiteText}
+        </motion.span>{' '}
+        <motion.span
+          className="section-heading-muted inline-block"
+          initial={
+            shouldReduceMotion
+              ? false
+              : { clipPath: 'inset(0% 0% 100% 0%)', y: 26, opacity: 0 }
+          }
+          animate={
+            revealed
+              ? { clipPath: 'inset(0% 0% 0% 0%)', y: 0, opacity: 1 }
+              : { clipPath: 'inset(0% 0% 100% 0%)', y: 26, opacity: 0 }
+          }
+          transition={{ duration: 0.65, delay: 0.09, ease: EXPO_EASE }}
+        >
+          {mutedText}
+        </motion.span>
       </h2>
 
       {copy && (
         <motion.p
           initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={VIEWPORT_ONCE}
-          transition={{ duration: 0.48, delay: 0.14, ease: EXPO_EASE }}
+          animate={revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+          transition={{ duration: 0.5, delay: 0.16, ease: EXPO_EASE }}
           className={`section-copy ${centered ? 'mx-auto' : ''} ${copyClassName}`.trim()}
         >
           {copy}

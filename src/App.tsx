@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Lenis from 'lenis';
 import { MotionConfig } from 'motion/react';
 import { AboutSection } from './components/AboutSection';
 import { ConnectSection } from './components/ConnectSection';
@@ -19,6 +20,36 @@ import { NAV_LINKS } from './data/portfolio';
 export default function App() {
   const [activeSection, setActiveSection] = useState<string>('home');
   const nameInputRef = useRef<HTMLInputElement | null>(null);
+  const lenisRef = useRef<Lenis | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const reducedMotion = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    if (reducedMotion) return;
+
+    const lenis = new Lenis({
+      lerp: 0.1,
+      duration: 1.1,
+      smoothWheel: true,
+      touchMultiplier: 1.5,
+    });
+    lenisRef.current = lenis;
+
+    let rafId = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     const sectionIds = [
@@ -58,26 +89,48 @@ export default function App() {
     return () => observer.disconnect();
   }, []);
 
-  const handleFocusContactForm = () => {
-    setActiveSection('connect');
-    const contactEl = document.getElementById('contact-form');
-    if (contactEl) {
-      contactEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const scrollToSection = useCallback((sectionId: string) => {
+    if (sectionId === 'contact-form') {
+      setActiveSection('connect');
+    } else if (sectionId === 'about') {
+      setActiveSection('home');
+    } else {
+      setActiveSection(sectionId);
     }
+
+    const targetEl = document.getElementById(sectionId);
+    if (!targetEl) return;
+
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(targetEl, {
+        offset: -72,
+        duration: 1.1,
+      });
+    } else {
+      targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
+
+  const handleGoToStory = useCallback(() => {
+    scrollToSection('about');
+  }, [scrollToSection]);
+
+  const handleFocusContactForm = useCallback(() => {
+    scrollToSection('contact-form');
     setTimeout(() => {
       nameInputRef.current?.focus();
-    }, 350);
-  };
+    }, 400);
+  }, [scrollToSection]);
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-[#080808] overflow-x-clip">
+      <div className="min-h-dvh flex flex-col bg-[#080808] overflow-x-clip">
         <ScrollProgressBar />
         <CustomCursor />
-        <Navbar activeSection={activeSection} onNavigate={setActiveSection} />
+        <Navbar activeSection={activeSection} onNavigate={scrollToSection} />
 
         <main className="flex-1">
-          <HeroSection onHireMe={handleFocusContactForm} />
+          <HeroSection onGetToKnowMe={handleGoToStory} />
           <AboutSection />
           <SkillsSection />
           <ToolTicker />
@@ -89,7 +142,7 @@ export default function App() {
           <PhysicsPlaygroundSection onSayHi={handleFocusContactForm} />
         </main>
 
-        <FooterSection />
+        <FooterSection onNavigate={scrollToSection} />
       </div>
     </MotionConfig>
   );

@@ -27,7 +27,9 @@ import {
 import {
   EXPO_EASE,
   MagneticWrapper,
+  ScrubbedDivider,
   SectionHeadingReveal,
+  useResponsiveSlideOffset,
   VIEWPORT_ONCE,
 } from './MotionPrimitives';
 
@@ -54,6 +56,7 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
     useState<ContactFormValues | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const shouldReduceMotion = useReducedMotion();
+  const slideOffset = useResponsiveSlideOffset(18, 12);
 
   const isSending = submitStatus === 'sending';
 
@@ -165,16 +168,20 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
     <section
       id="contact-form"
       aria-label="Contact form and direct details"
-      className="relative bg-[#080808] border-t border-white/[0.08] py-20 sm:py-24"
+      className="relative bg-[#080808] py-16 sm:py-20 md:py-28"
     >
-      <div className="relative mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+      <ScrubbedDivider className="absolute top-0 inset-x-0" />
+
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-8 md:px-12 lg:px-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-start">
           {/* Left Column: Headline & Direct Contact Details */}
           <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={
+              shouldReduceMotion ? false : { opacity: 0, x: -slideOffset }
+            }
+            whileInView={{ opacity: 1, x: 0 }}
             viewport={VIEWPORT_ONCE}
-            transition={{ duration: 0.52, ease: EXPO_EASE }}
+            transition={{ duration: 0.55, ease: EXPO_EASE }}
             className="lg:col-span-5 space-y-8"
           >
             <SectionHeadingReveal
@@ -182,7 +189,7 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
               whiteText="Let's build"
               mutedText="something great together."
               copy="Open to product design collaborations, front-end & Android roles, and impactful student initiatives."
-              headingClassName="text-3xl sm:text-4xl"
+              headingClassName="text-[clamp(1.85rem,4.8vw,2.5rem)]"
             />
 
             <div className="space-y-4 border-t border-white/[0.12] pt-6">
@@ -218,7 +225,7 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
                   type="button"
                   onClick={handleCopyEmail}
                   aria-label="Copy email address"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/[0.12] bg-transparent hover:border-[#FF5A1F]/50 text-xs font-medium text-[#A3A3A3] hover:text-white transition-colors duration-150 ease-out shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-full border border-white/[0.12] bg-transparent hover:border-[#FF5A1F]/50 text-xs font-medium text-[#A3A3A3] hover:text-white transition-colors duration-150 ease-out shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
                 >
                   {copiedEmail ? (
                     <>
@@ -251,12 +258,12 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
 
               <div className="pt-2">
                 <p className="text-xs text-[#A3A3A3] mb-3">Social &amp; Profiles</p>
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-3">
                   <a
                     href={PERSONAL_INFO.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-white/[0.12] bg-white/[0.02] hover:border-[#FF5A1F]/60 text-xs font-medium text-white transition-colors duration-150 ease-out whitespace-nowrap"
+                    className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl border border-white/[0.12] bg-white/[0.02] hover:border-[#FF5A1F]/60 text-xs font-medium text-white transition-colors duration-150 ease-out whitespace-nowrap"
                   >
                     <Github className="w-3.5 h-3.5 text-[#FF5A1F]" aria-hidden="true" />
                     <span>GitHub</span>
@@ -265,7 +272,7 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
                     href={PERSONAL_INFO.linkedinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-white/[0.12] bg-white/[0.02] hover:border-[#FF5A1F]/60 text-xs font-medium text-white transition-colors duration-150 ease-out whitespace-nowrap"
+                    className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl border border-white/[0.12] bg-white/[0.02] hover:border-[#FF5A1F]/60 text-xs font-medium text-white transition-colors duration-150 ease-out whitespace-nowrap"
                   >
                     <Linkedin className="w-3.5 h-3.5 text-[#FF5A1F]" aria-hidden="true" />
                     <span>LinkedIn</span>
@@ -274,7 +281,7 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
                     href={PERSONAL_INFO.aboutMeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-white/[0.12] bg-white/[0.02] hover:border-[#FF5A1F]/60 text-xs font-medium text-white transition-colors duration-150 ease-out whitespace-nowrap"
+                    className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl border border-white/[0.12] bg-white/[0.02] hover:border-[#FF5A1F]/60 text-xs font-medium text-white transition-colors duration-150 ease-out whitespace-nowrap"
                   >
                     <Globe className="w-3.5 h-3.5 text-[#FF5A1F]" aria-hidden="true" />
                     <span>About.me</span>
@@ -283,7 +290,7 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
                     href={PERSONAL_INFO.instagramUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-white/[0.12] bg-white/[0.02] hover:border-[#FF5A1F]/60 text-xs font-medium text-white transition-colors duration-150 ease-out whitespace-nowrap"
+                    className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl border border-white/[0.12] bg-white/[0.02] hover:border-[#FF5A1F]/60 text-xs font-medium text-white transition-colors duration-150 ease-out whitespace-nowrap"
                   >
                     <Instagram className="w-3.5 h-3.5 text-[#FF5A1F]" aria-hidden="true" />
                     <span>Instagram</span>
@@ -298,7 +305,7 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
                 download="Abdullah_Orewole_CV.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-white/[0.12] bg-transparent hover:border-[#FF5A1F]/50 text-sm font-medium text-white transition-colors duration-150 ease-out whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
+                className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full border border-white/[0.12] bg-transparent hover:border-[#FF5A1F]/50 text-sm font-medium text-white transition-colors duration-150 ease-out whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
               >
                 <FileDown className="w-4 h-4 text-[#FF5A1F]" aria-hidden="true" />
                 <span>Download Full CV (PDF)</span>
@@ -308,13 +315,15 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
 
           {/* Right Column: Interactive Contact Form */}
           <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={
+              shouldReduceMotion ? false : { opacity: 0, x: slideOffset }
+            }
+            whileInView={{ opacity: 1, x: 0 }}
             viewport={VIEWPORT_ONCE}
             transition={{ duration: 0.55, delay: 0.08, ease: EXPO_EASE }}
             className="lg:col-span-7"
           >
-            <div className="glass-surface rounded-2xl p-6 sm:p-8">
+            <div className="glass-surface rounded-2xl p-6 sm:p-7 md:p-8">
               {submitStatus === 'success' && submittedSummary ? (
                 <div role="status" className="py-6 space-y-5">
                   <div className="w-12 h-12 rounded-full bg-white/[0.03] border border-[#FF5A1F]/50 flex items-center justify-center text-[#FF5A1F]">
@@ -522,7 +531,7 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between gap-4 pt-1">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
                     <p className="text-xs text-[#A3A3A3]">
                       Delivered directly to my inbox. Replies typically within 24 hours.
                     </p>
@@ -531,7 +540,7 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
                       <button
                         type="submit"
                         disabled={isSending}
-                        className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#FF5A1F] hover:bg-[#E04E18] text-sm font-semibold text-white transition-colors duration-150 ease-out whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-65 disabled:cursor-not-allowed"
+                        className="inline-flex items-center justify-center gap-2 min-h-[44px] px-7 py-3 rounded-full bg-[#FF5A1F] hover:bg-[#E04E18] text-sm font-semibold text-white transition-colors duration-150 ease-out whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-65 disabled:cursor-not-allowed"
                       >
                         {isSending ? (
                           <>

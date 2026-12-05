@@ -2,7 +2,7 @@ import React from 'react';
 
 export function FigmaBadgeIcon() {
   return (
-    <svg viewBox="0 0 38 57" className="w-[22px] h-[22px]" aria-hidden="true">
+    <svg viewBox="0 0 38 57" className="w-[17px] h-[17px] sm:w-[22px] sm:h-[22px]" aria-hidden="true">
       <path d="M9.5 19H19V0H9.5a9.5 9.5 0 0 0 0 19Z" fill="#F24E1E" />
       <path d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19Z" fill="#FF7262" />
       <path d="M9.5 38H19V19H9.5a9.5 9.5 0 0 0 0 19Z" fill="#A259FF" />
@@ -14,7 +14,7 @@ export function FigmaBadgeIcon() {
 
 export function Html5BadgeIcon() {
   return (
-    <svg viewBox="0 0 32 36" className="w-[22px] h-[22px]" aria-hidden="true">
+    <svg viewBox="0 0 32 36" className="w-[17px] h-[17px] sm:w-[22px] sm:h-[22px]" aria-hidden="true">
       <path d="M2.9 32.3L0 0h32l-2.9 32.3L16 36l-13.1-3.7Z" fill="#E34F26" />
       <path d="M16 33.2l10.6-3L29 2.6H16v30.6Z" fill="#EF652A" />
       <path
@@ -31,7 +31,7 @@ export function Html5BadgeIcon() {
 
 export function Css3BadgeIcon() {
   return (
-    <svg viewBox="0 0 32 36" className="w-[22px] h-[22px]" aria-hidden="true">
+    <svg viewBox="0 0 32 36" className="w-[17px] h-[17px] sm:w-[22px] sm:h-[22px]" aria-hidden="true">
       <path d="M2.9 32.3L0 0h32l-2.9 32.3L16 36l-13.1-3.7Z" fill="#1572B6" />
       <path d="M16 33.2l10.6-3L29 2.6H16v30.6Z" fill="#33A9DC" />
       <path
@@ -49,7 +49,7 @@ export function Css3BadgeIcon() {
 
 export function PythonBadgeIcon() {
   return (
-    <svg viewBox="0 0 32 32" className="w-[22px] h-[22px]" aria-hidden="true">
+    <svg viewBox="0 0 32 32" className="w-[17px] h-[17px] sm:w-[22px] sm:h-[22px]" aria-hidden="true">
       <path
         d="M15.8 2.2c-6.8 0-6.4 3-6.4 3v3.1h6.5v.9H7.1S2.4 8.7 2.4 16s4.1 6.9 4.1 6.9h2.4v-3.4s-.1-4.1 4-4.1h6.3s3.8.1 3.8-3.7V6.1s.6-3.9-7.2-3.9Zm-3.6 2.2a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"
         fill="#3776AB"
@@ -64,7 +64,7 @@ export function PythonBadgeIcon() {
 
 export function KotlinBadgeIcon() {
   return (
-    <svg viewBox="0 0 32 32" className="w-[22px] h-[22px]" aria-hidden="true">
+    <svg viewBox="0 0 32 32" className="w-[17px] h-[17px] sm:w-[22px] sm:h-[22px]" aria-hidden="true">
       <defs>
         <linearGradient id="kotlinGrad" x1="0%" y1="100%" x2="100%" y2="0%">
           <stop offset="0%" stopColor="#E44857" />
@@ -79,7 +79,7 @@ export function KotlinBadgeIcon() {
 
 export function JavaBadgeIcon() {
   return (
-    <svg viewBox="0 0 32 32" className="w-[22px] h-[22px]" aria-hidden="true">
+    <svg viewBox="0 0 32 32" className="w-[17px] h-[17px] sm:w-[22px] sm:h-[22px]" aria-hidden="true">
       {/* Official Java rising steam flames (#EA2D2E) */}
       <path
         d="M17.2 2c1.7 1.9-.6 3.7-1.6 5.1-1 1.4-.3 2.9 1.2 4.2-2.4-.9-3.6-2.7-2.6-4.7.8-1.6 2.5-2.8 3-4.6Z"
@@ -116,7 +116,7 @@ export function JavaBadgeIcon() {
 
 export function JavaScriptBadgeIcon() {
   return (
-    <svg viewBox="0 0 32 32" className="w-[22px] h-[22px]" aria-hidden="true">
+    <svg viewBox="0 0 32 32" className="w-[17px] h-[17px] sm:w-[22px] sm:h-[22px]" aria-hidden="true">
       <rect width="32" height="32" rx="5" fill="#F7DF1E" />
       <path
         d="M18.6 24.4c.5.9 1.2 1.6 2.5 1.6 1 0 1.7-.5 1.7-1.2 0-.9-.7-1.2-1.8-1.7l-.6-.3c-1.8-.8-3-1.7-3-3.8 0-1.9 1.4-3.3 3.7-3.3 1.6 0 2.8.6 3.6 2l-2 1.3c-.4-.8-.9-1.1-1.6-1.1-.7 0-1.2.5-1.2 1.1 0 .8.5 1.1 1.6 1.6l.6.3c2.1.9 3.3 1.8 3.3 3.9 0 2.2-1.8 3.5-4.1 3.5-2.3 0-3.8-1.1-4.5-2.6l1.8-1.3Zm-8.2.2c.4.7.8 1.3 1.7 1.3.9 0 1.4-.3 1.4-1.7v-9h2.6v9c0 2.7-1.6 4-3.9 4-2.1 0-3.3-1.1-3.9-2.4l2.1-1.2Z"
@@ -128,7 +128,7 @@ export function JavaScriptBadgeIcon() {
 
 export function GitBadgeIcon() {
   return (
-    <svg viewBox="0 0 32 32" className="w-[22px] h-[22px]" aria-hidden="true">
+    <svg viewBox="0 0 32 32" className="w-[17px] h-[17px] sm:w-[22px] sm:h-[22px]" aria-hidden="true">
       <path
         d="M30.5 14.6L17.4 1.5a2 2 0 0 0-2.8 0l-2.7 2.7 3.4 3.4a2.4 2.4 0 0 1 3 3l3.3 3.3a2.4 2.4 0 1 1-1.4 1.4l-3.1-3.1v8.1a2.4 2.4 0 1 1-2-.1v-8.2a2.4 2.4 0 0 1-1.3-3.1L10.5 5.6 1.5 14.6a2 2 0 0 0 0 2.8l13.1 13.1a2 2 0 0 0 2.8 0l13.1-13.1a2 2 0 0 0 0-2.8Z"
         fill="#F05032"

@@ -370,7 +370,33 @@ export const MORE_EXPLORATIONS: ExplorationItem[] = [
       'Computer Vision',
       'Machine Learning',
       'Python',
-      'IBM AI Track',
+    ],
+  },
+  {
+    id: 'mobile-android-experiences',
+    title: 'Mobile Applications — Native Android Experiences',
+    description:
+      'Exploring modern native Android architecture, offline-first local storage, tactile haptic interactions, and clean declarative UI design for distraction-free everyday mobile utilities.',
+    metadata: 'Mobile Development · Android',
+    tags: [
+      'Kotlin',
+      'Jetpack Compose',
+      'Android SDK',
+      'Offline-First',
+    ],
+  },
+  {
+    id: 'fullstack-web-architecture',
+    title: 'Full-Stack Systems — End-to-End Web Architecture',
+    description:
+      'Building complete server-to-client web applications featuring user authentication, relational database modeling, RESTful routing, and scalable deployment workflows.',
+    metadata: 'Full-Stack · Backend & Databases',
+    tags: [
+      'Python',
+      'Flask',
+      'SQLite',
+      'Next.js',
+      'API Design',
     ],
   },
 ];
