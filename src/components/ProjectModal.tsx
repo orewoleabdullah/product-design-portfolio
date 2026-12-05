@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ExternalLink, Github, Layers, X } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { ProjectItem } from '../data/portfolio';
 import { formatProjectMetadata } from '../utils/portfolioLogic';
+import { SPRING_UI } from './MotionPrimitives';
 
 interface ProjectModalProps {
   project: ProjectItem | null;
@@ -12,6 +14,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
   const [imgError, setImgError] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
     setImgError(false);
@@ -37,28 +40,42 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
     };
   }, [project, onClose]);
 
-  if (!project) {
-    return null;
-  }
-
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="project-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) {
-          onClose();
-        }
-      }}
-    >
-      <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#0D0D0D] border border-white/[0.12]">
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 px-6 py-4 bg-[#0D0D0D]/95 backdrop-blur-md border-b border-white/[0.12]">
-          <div>
-            <p className="text-xs font-medium text-[#FF5A1F]">
-              {formatProjectMetadata(project)}
-            </p>
+    <AnimatePresence>
+      {project && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="project-modal-title"
+          initial={shouldReduceMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              onClose();
+            }
+          }}
+        >
+          <motion.div
+            initial={
+              shouldReduceMotion ? false : { opacity: 0, scale: 0.96, y: 16 }
+            }
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={
+              shouldReduceMotion
+                ? { opacity: 0 }
+                : { opacity: 0, scale: 0.97, y: 12 }
+            }
+            transition={SPRING_UI}
+            className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#0D0D0D] border border-white/[0.12]"
+          >
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-4 px-6 py-4 bg-[#0D0D0D]/95 backdrop-blur-md border-b border-white/[0.12]">
+              <div>
+                <p className="text-xs font-medium text-[#FF5A1F]">
+                  {formatProjectMetadata(project)}
+                </p>
             <h3
               id="project-modal-title"
               className="font-display text-xl sm:text-2xl font-bold text-white mt-0.5"
@@ -177,7 +194,9 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             </div>
           </div>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

@@ -12,6 +12,7 @@ import {
   Phone,
   Send,
 } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { PERSONAL_INFO } from '../data/portfolio';
 import {
   buildFormSubmitPayload,
@@ -20,7 +21,12 @@ import {
   FORMSUBMIT_ENDPOINT,
   validateContactForm,
 } from '../utils/portfolioLogic';
-import { Reveal } from './Reveal';
+import {
+  EXPO_EASE,
+  MagneticWrapper,
+  SectionHeadingReveal,
+  VIEWPORT_ONCE,
+} from './MotionPrimitives';
 
 interface ConnectSectionProps {
   nameInputRef: React.RefObject<HTMLInputElement | null>;
@@ -44,6 +50,7 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
   const [submittedSummary, setSubmittedSummary] =
     useState<ContactFormValues | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
 
   const isSending = submitStatus === 'sending';
 
@@ -160,19 +167,20 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
       <div className="relative mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left Column: Headline & Direct Contact Details */}
-          <Reveal variant="left" className="lg:col-span-5 space-y-8">
-            <div>
-              <p className="section-kicker mb-3">
-                GET IN TOUCH
-              </p>
-              <h2 className="section-heading font-display text-3xl sm:text-4xl">
-                <span>Let&apos;s build</span>{' '}
-                <span className="section-heading-muted">something great together.</span>
-              </h2>
-              <p className="section-copy mt-4">
-                Open to product design collaborations, front-end engineering roles, and student startup initiatives.
-              </p>
-            </div>
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_ONCE}
+            transition={{ duration: 0.52, ease: EXPO_EASE }}
+            className="lg:col-span-5 space-y-8"
+          >
+            <SectionHeadingReveal
+              kicker="GET IN TOUCH"
+              whiteText="Let's build"
+              mutedText="something great together."
+              copy="Open to product design collaborations, front-end engineering roles, and student startup initiatives."
+              headingClassName="text-3xl sm:text-4xl"
+            />
 
             <div className="space-y-4 border-t border-white/[0.12] pt-6">
               <div className="flex items-start gap-3.5">
@@ -268,10 +276,16 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
                 <span>Download Full CV (PDF)</span>
               </a>
             </div>
-          </Reveal>
+          </motion.div>
 
           {/* Right Column: Interactive Contact Form */}
-          <Reveal variant="right" className="lg:col-span-7">
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_ONCE}
+            transition={{ duration: 0.55, delay: 0.08, ease: EXPO_EASE }}
+            className="lg:col-span-7"
+          >
             <div className="glass-surface rounded-2xl p-6 sm:p-8">
               {submitStatus === 'success' && submittedSummary ? (
                 <div role="status" className="py-6 space-y-5">
@@ -485,28 +499,30 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
                       Delivered directly to my inbox. Replies typically within 24 hours.
                     </p>
 
-                    <button
-                      type="submit"
-                      disabled={isSending}
-                      className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#FF5A1F] hover:bg-[#E04E18] text-sm font-semibold text-white transition-colors duration-150 ease-out whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-65 disabled:cursor-not-allowed"
-                    >
-                      {isSending ? (
-                        <>
-                          <Loader2 className="w-4 h-4 shrink-0 animate-spin" aria-hidden="true" />
-                          <span>Sending...</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>Send Message</span>
-                          <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        </>
-                      )}
-                    </button>
+                    <MagneticWrapper>
+                      <button
+                        type="submit"
+                        disabled={isSending}
+                        className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#FF5A1F] hover:bg-[#E04E18] text-sm font-semibold text-white transition-colors duration-150 ease-out whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-65 disabled:cursor-not-allowed"
+                      >
+                        {isSending ? (
+                          <>
+                            <Loader2 className="w-4 h-4 shrink-0 animate-spin" aria-hidden="true" />
+                            <span>Sending...</span>
+                          </>
+                        ) : (
+                          <>
+                            <span>Send Message</span>
+                            <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
+                          </>
+                        )}
+                      </button>
+                    </MagneticWrapper>
                   </div>
                 </form>
               )}
             </div>
-          </Reveal>
+          </motion.div>
         </div>
       </div>
     </section>

@@ -7,6 +7,7 @@ import {
   type PhysicsShapeDescriptor,
   type PhysicsShapeFinish,
 } from '../utils/physicsShapes';
+import { MagneticWrapper, SectionHeadingReveal } from './MotionPrimitives';
 
 interface PhysicsPlaygroundSectionProps {
   onSayHi: () => void;
@@ -855,29 +856,31 @@ export function PhysicsPlaygroundSection({
 
       {/* Centered Editorial Headline & CTA Pills */}
       <div className="physics-playground-content relative z-20 mx-auto max-w-[960px] px-4 sm:px-6 text-center pointer-events-none pb-32 sm:pb-24">
-        <h2 className="section-heading font-display text-4xl sm:text-6xl lg:text-[4.85rem]">
-          <span className="text-white">Got a problem </span>
-          <span className="section-heading-muted">worth fixing?</span>
-        </h2>
-
-        <p className="section-copy mt-5 mx-auto max-w-md">
-          Tell me what you are working on. I would love to hear about it.
-        </p>
+        <SectionHeadingReveal
+          whiteText="Got a problem"
+          mutedText="worth fixing?"
+          copy="Tell me what you are working on. I would love to hear about it."
+          headingClassName="text-4xl sm:text-6xl lg:text-[4.85rem]"
+          copyClassName="mt-5 max-w-md"
+          centered
+        />
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5 pointer-events-auto">
-          <button
-            type="button"
-            onClick={onSayHi}
-            className="inline-flex items-center gap-3 pl-5 pr-2 py-2 rounded-full bg-white hover:bg-white/90 text-sm font-semibold text-[#080808] transition-colors duration-150 ease-out whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
-          >
-            <span>Say hi</span>
-            <span
-              aria-hidden="true"
-              className="w-7 h-7 rounded-full bg-[#FF5A1F] text-white flex items-center justify-center shrink-0"
+          <MagneticWrapper>
+            <button
+              type="button"
+              onClick={onSayHi}
+              className="inline-flex items-center gap-3 pl-5 pr-2 py-2 rounded-full bg-white hover:bg-white/90 text-sm font-semibold text-[#080808] transition-colors duration-150 ease-out whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
             >
-              <ArrowRight className="w-3.5 h-3.5" />
-            </span>
-          </button>
+              <span>Say hi</span>
+              <span
+                aria-hidden="true"
+                className="w-7 h-7 rounded-full bg-[#FF5A1F] text-white flex items-center justify-center shrink-0"
+              >
+                <ArrowRight className="w-3.5 h-3.5" />
+              </span>
+            </button>
+          </MagneticWrapper>
 
           <a
             href={`mailto:${PERSONAL_INFO.email}`}

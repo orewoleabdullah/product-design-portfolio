@@ -158,3 +158,18 @@ test('buildPhysicsShapeDescriptors scales down cleanly and stays inside mobile b
     assert.ok(s.settledY > 0 && s.settledY < 700);
   }
 });
+
+test('computeMagneticOffset clamps cursor pull strictly within maxOffset bounds', async () => {
+  const { computeMagneticOffset } = await import('./portfolioLogic');
+  const rect = { left: 100, top: 200, width: 120, height: 40 };
+
+  assert.deepEqual(computeMagneticOffset(160, 220, rect, 4), { x: 0, y: 0 });
+  assert.deepEqual(computeMagneticOffset(220, 240, rect, 4), { x: 4, y: 4 });
+  assert.deepEqual(computeMagneticOffset(40, 140, rect, 4), { x: -4, y: -4 });
+  assert.deepEqual(computeMagneticOffset(190, 210, rect, 4), { x: 2, y: -2 });
+  assert.deepEqual(
+    computeMagneticOffset(150, 210, { left: 0, top: 0, width: 0, height: 40 }, 4),
+    { x: 0, y: 0 }
+  );
+});
+

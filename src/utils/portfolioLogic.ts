@@ -133,3 +133,27 @@ export function computeOrbitPosition(
   };
 }
 
+export interface MagneticOffset {
+  x: number;
+  y: number;
+}
+
+export function computeMagneticOffset(
+  pointerX: number,
+  pointerY: number,
+  rect: { left: number; top: number; width: number; height: number },
+  maxOffset = 4
+): MagneticOffset {
+  if (rect.width <= 0 || rect.height <= 0 || maxOffset <= 0) {
+    return { x: 0, y: 0 };
+  }
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.top + rect.height / 2;
+  const normalizedX = Math.max(-1, Math.min(1, (pointerX - centerX) / (rect.width / 2)));
+  const normalizedY = Math.max(-1, Math.min(1, (pointerY - centerY) / (rect.height / 2)));
+  return {
+    x: Number((normalizedX * maxOffset).toFixed(2)),
+    y: Number((normalizedY * maxOffset).toFixed(2)),
+  };
+}
+

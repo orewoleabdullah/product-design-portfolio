@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import { ConnectSection } from './components/ConnectSection';
 import { CursorDrawTrack } from './components/CursorDrawTrack';
 import { CustomCursor } from './components/CustomCursor';
 import { ExperienceSection } from './components/ExperienceSection';
 import { FooterSection } from './components/FooterSection';
 import { HeroSection } from './components/HeroSection';
+import { ScrollProgressBar } from './components/MotionPrimitives';
 import { Navbar } from './components/Navbar';
 import { PhysicsPlaygroundSection } from './components/PhysicsPlaygroundSection';
 import { ProcessSection } from './components/ProcessSection';
@@ -57,23 +59,26 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#080808] overflow-x-clip">
-      <CustomCursor />
-      <Navbar activeSection={activeSection} onNavigate={setActiveSection} />
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen flex flex-col bg-[#080808] overflow-x-clip">
+        <ScrollProgressBar />
+        <CustomCursor />
+        <Navbar activeSection={activeSection} onNavigate={setActiveSection} />
 
-      <main className="flex-1">
-        <HeroSection onHireMe={handleFocusContactForm} />
-        <SkillsSection />
-        <ToolTicker />
-        <ProjectsSection />
-        <CursorDrawTrack />
-        <ProcessSection />
-        <ExperienceSection />
-        <ConnectSection nameInputRef={nameInputRef} />
-        <PhysicsPlaygroundSection onSayHi={handleFocusContactForm} />
-      </main>
+        <main className="flex-1">
+          <HeroSection onHireMe={handleFocusContactForm} />
+          <SkillsSection />
+          <ToolTicker />
+          <ProjectsSection />
+          <CursorDrawTrack />
+          <ProcessSection />
+          <ExperienceSection />
+          <ConnectSection nameInputRef={nameInputRef} />
+          <PhysicsPlaygroundSection onSayHi={handleFocusContactForm} />
+        </main>
 
-      <FooterSection />
-    </div>
+        <FooterSection />
+      </div>
+    </MotionConfig>
   );
 }

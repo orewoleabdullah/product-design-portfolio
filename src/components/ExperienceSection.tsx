@@ -1,16 +1,26 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Award, ExternalLink, GraduationCap, Users } from 'lucide-react';
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from 'motion/react';
 import {
   AWARDS_VOLUNTEERING,
   CAMPUS_LEADERSHIP,
   EDUCATION_CERTS,
   type ExperienceItem,
 } from '../data/portfolio';
-import { Reveal } from './Reveal';
+import {
+  EXPO_EASE,
+  SectionHeadingReveal,
+  VIEWPORT_ONCE,
+} from './MotionPrimitives';
 
 function ExperienceRow({ item }: { item: ExperienceItem }) {
   return (
-    <div className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 sm:gap-4">
+    <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 sm:gap-4">
       <div className="min-w-0">
         <h4 className="text-[15px] sm:text-base font-semibold text-white">
           {item.role}
@@ -41,6 +51,90 @@ function ExperienceRow({ item }: { item: ExperienceItem }) {
   );
 }
 
+interface TimelineCardProps {
+  title: string;
+  Icon: React.ComponentType<{ className?: string }>;
+  items: ExperienceItem[];
+  cardDelay?: number;
+}
+
+function TimelineCard({
+  title,
+  Icon,
+  items,
+  cardDelay = 0,
+}: TimelineCardProps) {
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const shouldReduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: cardRef,
+    offset: ['start 88%', 'center 52%'],
+  });
+  const lineScaleY = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 28,
+    restDelta: 0.001,
+  });
+
+  return (
+    <motion.div
+      ref={cardRef}
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 22 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={VIEWPORT_ONCE}
+      transition={{ duration: 0.5, delay: cardDelay, ease: EXPO_EASE }}
+      className="glass-surface rounded-2xl p-6 sm:p-7"
+    >
+      <div className="flex items-center gap-3 mb-5">
+        <div className="w-9 h-9 rounded-xl bg-white/[0.03] border border-white/[0.12] flex items-center justify-center text-[#FF5A1F] shrink-0">
+          <Icon className="w-4 h-4" aria-hidden="true" />
+        </div>
+        <h3 className="font-display text-lg font-bold text-white">{title}</h3>
+      </div>
+
+      <div className="relative pl-5 sm:pl-6">
+        {/* Static 1px muted track */}
+        <div
+          aria-hidden="true"
+          className="absolute left-0 top-1.5 bottom-1.5 w-px bg-white/[0.08]"
+        />
+        {/* Scroll-linked 1px timeline progress line */}
+        <motion.div
+          data-testid="experience-timeline-line"
+          aria-hidden="true"
+          style={{ scaleY: shouldReduceMotion ? 1 : lineScaleY }}
+          className="absolute left-0 top-1.5 bottom-1.5 w-px origin-top bg-[#FF5A1F]"
+        />
+
+        <div>
+          {items.map((item, idx) => (
+            <motion.div
+              key={item.id}
+              initial={shouldReduceMotion ? false : { opacity: 0, x: -14 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={VIEWPORT_ONCE}
+              transition={{
+                duration: 0.45,
+                delay: idx * 0.075,
+                ease: EXPO_EASE,
+              }}
+              className="relative py-4 first:pt-0 last:pb-0 border-b border-white/[0.08] last:border-b-0"
+            >
+              <span
+                aria-hidden="true"
+                className={`absolute -left-[22.5px] sm:-left-[26.5px] w-1.5 h-1.5 rounded-full bg-[#FF5A1F] ring-4 ring-[#0D0D0D] ${
+                  idx === 0 ? 'top-[0.42rem]' : 'top-[1.42rem]'
+                }`}
+              />
+              <ExperienceRow item={item} />
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
 export function ExperienceSection() {
   return (
     <section
@@ -48,103 +142,38 @@ export function ExperienceSection() {
       className="bg-[#080808] py-24 sm:py-28 border-t border-white/[0.08]"
     >
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-        <Reveal variant="heading" className="max-w-2xl mb-12">
-          <p className="section-kicker mb-3">
-            BACKGROUND
-          </p>
-          <h2 className="section-heading font-display text-3xl sm:text-4xl lg:text-5xl">
-            <span>Leadership</span>{' '}
-            <span className="section-heading-muted">and milestones.</span>
-          </h2>
-          <p className="section-copy mt-4">
-            The people, projects, and progress shaping how I work.
-          </p>
-        </Reveal>
+        <SectionHeadingReveal
+          kicker="BACKGROUND"
+          whiteText="Leadership"
+          mutedText="and milestones."
+          copy="The people, projects, and progress shaping how I work."
+          className="max-w-2xl mb-12"
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
           {/* Left Column: Leadership + Awards & Volunteering */}
           <div className="space-y-6">
-            <Reveal variant="heading" className="glass-surface rounded-2xl p-6 sm:p-7">
-              <div className="flex items-center gap-3 mb-5">
-                <div className="w-9 h-9 rounded-xl bg-white/[0.03] border border-white/[0.12] flex items-center justify-center text-[#FF5A1F] shrink-0">
-                  <Users className="w-4 h-4" aria-hidden="true" />
-                </div>
-                <h3 className="font-display text-lg font-bold text-white">
-                  Campus Involvement &amp; Leadership
-                </h3>
-              </div>
+            <TimelineCard
+              title="Campus Involvement & Leadership"
+              Icon={Users}
+              items={CAMPUS_LEADERSHIP}
+            />
 
-              <div className="divide-y divide-white/[0.08]">
-                {CAMPUS_LEADERSHIP.map((item, idx) => (
-                  <Reveal
-                    key={item.id}
-                    variant="timeline"
-                    delayMs={idx * 75}
-                    className="py-4 first:pt-0 last:pb-0"
-                  >
-                    <ExperienceRow item={item} />
-                  </Reveal>
-                ))}
-              </div>
-            </Reveal>
-
-            <Reveal
-              variant="heading"
-              delayMs={75}
-              className="glass-surface rounded-2xl p-6 sm:p-7"
-            >
-              <div className="flex items-center gap-3 mb-5">
-                <div className="w-9 h-9 rounded-xl bg-white/[0.03] border border-white/[0.12] flex items-center justify-center text-[#FF5A1F] shrink-0">
-                  <Award className="w-4 h-4" aria-hidden="true" />
-                </div>
-                <h3 className="font-display text-lg font-bold text-white">
-                  Awards &amp; Volunteering
-                </h3>
-              </div>
-
-              <div className="divide-y divide-white/[0.08]">
-                {AWARDS_VOLUNTEERING.map((item, idx) => (
-                  <Reveal
-                    key={item.id}
-                    variant="timeline"
-                    delayMs={idx * 75}
-                    className="py-4 first:pt-0 last:pb-0"
-                  >
-                    <ExperienceRow item={item} />
-                  </Reveal>
-                ))}
-              </div>
-            </Reveal>
+            <TimelineCard
+              title="Awards & Volunteering"
+              Icon={Award}
+              items={AWARDS_VOLUNTEERING}
+              cardDelay={0.075}
+            />
           </div>
 
           {/* Right Column: Education & Certifications */}
-          <Reveal
-            variant="heading"
-            delayMs={100}
-            className="glass-surface rounded-2xl p-6 sm:p-7"
-          >
-            <div className="flex items-center gap-3 mb-5">
-              <div className="w-9 h-9 rounded-xl bg-white/[0.03] border border-white/[0.12] flex items-center justify-center text-[#FF5A1F] shrink-0">
-                <GraduationCap className="w-4 h-4" aria-hidden="true" />
-              </div>
-              <h3 className="font-display text-lg font-bold text-white">
-                Education &amp; Certifications
-              </h3>
-            </div>
-
-            <div className="divide-y divide-white/[0.08]">
-              {EDUCATION_CERTS.map((item, idx) => (
-                <Reveal
-                  key={item.id}
-                  variant="timeline"
-                  delayMs={idx * 75}
-                  className="py-4 first:pt-0 last:pb-0"
-                >
-                  <ExperienceRow item={item} />
-                </Reveal>
-              ))}
-            </div>
-          </Reveal>
+          <TimelineCard
+            title="Education & Certifications"
+            Icon={GraduationCap}
+            items={EDUCATION_CERTS}
+            cardDelay={0.1}
+          />
         </div>
       </div>
     </section>

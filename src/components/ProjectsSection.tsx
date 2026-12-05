@@ -1,13 +1,19 @@
 import React, { useState } from 'react';
 import { ArrowUpRight, Eye, Github, Layers } from 'lucide-react';
+import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import {
   PROJECTS,
   type ProjectCategory,
   type ProjectItem,
 } from '../data/portfolio';
 import { filterProjects, formatProjectMetadata } from '../utils/portfolioLogic';
+import {
+  EXPO_EASE,
+  SectionHeadingReveal,
+  SPRING_UI,
+  VIEWPORT_ONCE,
+} from './MotionPrimitives';
 import { ProjectModal } from './ProjectModal';
-import { Reveal } from './Reveal';
 
 const CATEGORIES: ProjectCategory[] = [
   'All',
@@ -34,55 +40,58 @@ export function ProjectsSection() {
   const [activeCategory, setActiveCategory] = useState<ProjectCategory>('All');
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const shouldReduceMotion = useReducedMotion();
 
   const visibleProjects = filterProjects(PROJECTS, activeCategory);
 
   return (
     <section id="projects" className="bg-[#080808] py-24 sm:py-28 border-t border-white/[0.08]">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-        <Reveal
-          variant="heading"
-          className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12"
-        >
-          <div className="max-w-md">
-            <p className="section-kicker mb-3">
-              FEATURED WORK
-            </p>
-            <h2 className="section-heading font-display text-3xl sm:text-4xl lg:text-5xl">
-              <span>What&apos;s shipped</span>{' '}
-              <span className="section-heading-muted">and prototyped.</span>
-            </h2>
-            <p className="section-copy mt-4">
-              A selection of useful products and ideas brought to life.
-            </p>
-          </div>
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+          <SectionHeadingReveal
+            kicker="FEATURED WORK"
+            whiteText="What's shipped"
+            mutedText="and prototyped."
+            copy="A selection of useful products and ideas brought to life."
+            className="max-w-md"
+          />
 
           {/* Interactive category filter segmented control */}
-          <div
-            role="group"
-            aria-label="Filter projects by category"
-            className="inline-flex flex-wrap sm:flex-nowrap items-center gap-1 p-1.5 rounded-2xl sm:rounded-full glass-pill self-start lg:self-auto shrink-0"
-          >
-            {CATEGORIES.map((category) => {
-              const isSelected = activeCategory === category;
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  onClick={() => setActiveCategory(category)}
-                  aria-pressed={isSelected}
-                  className={`px-3 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-medium transition-colors duration-150 ease-out whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] ${
-                    isSelected
-                      ? 'bg-[#FF5A1F] text-white'
-                      : 'text-[#A3A3A3] hover:text-white'
-                  }`}
-                >
-                  {category}
-                </button>
-              );
-            })}
-          </div>
-        </Reveal>
+          <LayoutGroup id="project-categories">
+            <div
+              role="group"
+              aria-label="Filter projects by category"
+              className="inline-flex flex-wrap sm:flex-nowrap items-center gap-1 p-1.5 rounded-2xl sm:rounded-full glass-pill self-start lg:self-auto shrink-0"
+            >
+              {CATEGORIES.map((category) => {
+                const isSelected = activeCategory === category;
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    onClick={() => setActiveCategory(category)}
+                    aria-pressed={isSelected}
+                    className={`relative px-3 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-medium transition-colors duration-150 ease-out whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] ${
+                      isSelected
+                        ? 'text-white'
+                        : 'text-[#A3A3A3] hover:text-white'
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        layoutId="projectCategoryPill"
+                        transition={SPRING_UI}
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-full bg-[#FF5A1F]"
+                      />
+                    )}
+                    <span className="relative z-10">{category}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </LayoutGroup>
+        </div>
 
         {/* Project Cards Grid (2x2 balanced layout for 4 projects) */}
         <div
@@ -92,16 +101,21 @@ export function ProjectsSection() {
           {visibleProjects.map((project, index) => {
             const hasImageError = Boolean(failedImages[project.id]);
             return (
-              <Reveal
+              <motion.article
                 key={project.id}
-                variant="project"
-                delayMs={index * 100}
-                className="flex"
+                data-cursor-hover
+                data-testid={`project-card-${project.id}`}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={VIEWPORT_ONCE}
+                transition={{
+                  duration: 0.54,
+                  delay: index * 0.11,
+                  ease: EXPO_EASE,
+                }}
+                whileHover={shouldReduceMotion ? undefined : { y: -3 }}
+                className="project-card group flex w-full flex-col overflow-hidden rounded-[20px] border border-white/[0.1] bg-[#0D0D0D] hover:border-[rgba(255,90,31,0.35)] hover:shadow-[0_14px_34px_rgba(0,0,0,0.45)]"
               >
-                <article
-                  data-cursor-hover
-                  className="project-card group flex w-full flex-col overflow-hidden rounded-[20px] border border-white/[0.1] bg-[#0D0D0D]"
-                >
                 {/* Showcase Visual */}
                 <button
                   type="button"
@@ -118,7 +132,7 @@ export function ProjectsSection() {
                         onError={() =>
                           setFailedImages((prev) => ({ ...prev, [project.id]: true }))
                         }
-                        className={`w-full h-full transition-transform duration-200 ease-out group-hover:scale-[1.02] ${
+                        className={`w-full h-full transition-transform duration-[400ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.035] ${
                           project.imageFitClass ?? 'object-cover'
                         } ${project.imageCropClass ?? ''}`}
                       />
@@ -178,10 +192,13 @@ export function ProjectsSection() {
                       href={project.primaryUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="project-action-primary"
+                      className="project-action-primary group/btn"
                     >
                       <span>{project.primaryLabel}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <ArrowUpRight
+                        className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/btn:translate-x-[3px] group-hover/btn:-translate-y-[3px]"
+                        aria-hidden="true"
+                      />
                     </a>
 
                     {project.secondaryUrl && project.secondaryLabel && (
@@ -219,14 +236,19 @@ export function ProjectsSection() {
                     )}
                   </div>
                 </div>
-                </article>
-              </Reveal>
+              </motion.article>
             );
           })}
         </div>
 
         <div className="mt-20 sm:mt-24">
-          <div className="mb-7 max-w-xl">
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_ONCE}
+            transition={{ duration: 0.5, ease: EXPO_EASE }}
+            className="mb-7 max-w-xl"
+          >
             <p className="section-kicker mb-3">SMALL BUILDS & SIDE QUESTS</p>
             <h3 className="font-display text-2xl font-bold tracking-[-0.035em] text-white sm:text-3xl">
               More from my workspace
@@ -234,13 +256,22 @@ export function ProjectsSection() {
             <p className="section-copy mt-3">
               Campus-minded experiments across software and hardware.
             </p>
-          </div>
+          </motion.div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {WORKSPACE_EXPERIMENTS.map((experiment, index) => (
-              <article
+              <motion.article
                 key={experiment.title}
                 data-cursor-hover
-                className="workspace-card rounded-[20px] border border-white/[0.1] bg-[#0D0D0D] p-6 sm:p-7"
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={VIEWPORT_ONCE}
+                transition={{
+                  duration: 0.5,
+                  delay: index * 0.11,
+                  ease: EXPO_EASE,
+                }}
+                whileHover={shouldReduceMotion ? undefined : { y: -3 }}
+                className="workspace-card rounded-[20px] border border-white/[0.1] bg-[#0D0D0D] p-6 sm:p-7 hover:border-[rgba(255,90,31,0.35)]"
               >
                 <p className="project-metadata">{experiment.metadata}</p>
                 <div className="mt-7 flex items-end justify-between gap-4">
@@ -260,7 +291,7 @@ export function ProjectsSection() {
                     className="mb-1 h-2 w-2 shrink-0 rounded-full bg-[#FF5A1F]"
                   />
                 </div>
-              </article>
+              </motion.article>
             ))}
           </div>
         </div>
