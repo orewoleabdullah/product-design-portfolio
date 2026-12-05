@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1200, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: #080808;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        color: #ffffff;
+        -webkit-font-smoothing: antialiased;
+      }
+      .canvas {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        background: #080808;
+        overflow: hidden;
+      }
+      /* Controlled burnt-orange radial glow illuminating the right side */
+      .glow {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          circle 380px at 930px 320px,
+          rgba(255, 90, 31, 0.34) 0%,
+          rgba(130, 38, 6, 0.42) 34%,
+          rgba(46, 13, 2, 0.55) 56%,
+          rgba(8, 8, 8, 0) 82%
+        );
+        pointer-events: none;
+      }
+      .top-right-chevron {
+        position: absolute;
+        top: -38px;
+        right: -36px;
+        width: 215px;
+        height: 215px;
+        z-index: 3;
+        pointer-events: none;
+      }
+      .bottom-left-chevron {
+        position: absolute;
+        bottom: -68px;
+        left: -58px;
+        width: 158px;
+        height: 158px;
+        z-index: 3;
+        pointer-events: none;
+      }
+
+      /* Left editorial grid */
+      .editorial {
+        position: relative;
+        z-index: 10;
+        width: 760px;
+        height: 630px;
+        padding: 62px 0 92px 84px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: flex-start;
+      }
+      .brand {
+        font-family: 'Syne', sans-serif;
+        font-weight: 800;
+        font-size: 30px;
+        letter-spacing: -0.03em;
+        line-height: 1;
+        color: #ffffff;
+      }
+      .brand .dot {
+        color: #ff5a1f;
+      }
+      .headline-group {
+        margin-top: 8px;
+      }
+      .greeting {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 600;
+        font-size: 24px;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+        margin-bottom: 18px;
+      }
+      .greeting .muted {
+        color: #a3a3a3;
+      }
+      .greeting .orange {
+        color: #ff5a1f;
+      }
+      h1 {
+        font-family: 'Syne', sans-serif;
+        font-weight: 800;
+        font-size: 44px;
+        line-height: 1.14;
+        letter-spacing: -0.03em;
+      }
+      h1 .primary {
+        display: block;
+        color: #ffffff;
+        white-space: nowrap;
+      }
+      h1 .secondary {
+        display: block;
+        color: #737373;
+        white-space: nowrap;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 13px 24px;
+        border-radius: 9999px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 500;
+        font-size: 15px;
+        line-height: 1;
+        letter-spacing: -0.01em;
+        color: #ffffff;
+        white-space: nowrap;
+      }
+
+      /* Right concentric orbital rings & minimalist tech badges */
+      .orbit-zone {
+        position: absolute;
+        top: 320px;
+        left: 930px;
+        width: 440px;
+        height: 440px;
+        transform: translate(-50%, -50%);
+        z-index: 5;
+        pointer-events: none;
+      }
+      .ring {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        border-radius: 9999px;
+      }
+      .ring-outer {
+        width: 416px;
+        height: 416px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .ring-mid {
+        width: 312px;
+        height: 312px;
+        border: 1px solid rgba(255, 90, 31, 0.22);
+      }
+      .ring-inner {
+        width: 204px;
+        height: 204px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .ring-core {
+        width: 96px;
+        height: 96px;
+        border: 1px solid rgba(255, 90, 31, 0.32);
+        background: radial-gradient(
+          circle,
+          rgba(255, 90, 31, 0.18) 0%,
+          rgba(46, 13, 2, 0.1) 65%,
+          transparent 100%
+        );
+      }
+      .badge {
+        position: absolute;
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        background: rgba(18, 12, 10, 0.88);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform: translate(-50%, -50%);
+      }
+      .badge svg {
+        width: 32px;
+        height: 32px;
+      }
+      /* Positioned cleanly on outer & mid orbital arcs */
+      .badge-figma {
+        left: 74px;
+        top: 94px;
+      }
+      .badge-html {
+        left: 344px;
+        top: 84px;
+      }
+      .badge-css {
+        left: 374px;
+        top: 326px;
+      }
+      .badge-js {
+        left: 98px;
+        top: 356px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="canvas">
+      <div class="glow"></div>
+
+      <!-- Top-Right 3D Glossy Burnt-Orange Chevron -->
+      <svg viewBox="0 0 320 320" class="top-right-chevron" fill="none">
+        <defs>
+          <linearGradient id="trSideWallDark" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FFB07A" stop-opacity="0.95" />
+            <stop offset="28%" stop-color="#FF5A1F" stop-opacity="0.92" />
+            <stop offset="72%" stop-color="#992600" stop-opacity="0.96" />
+            <stop offset="100%" stop-color="#4A1100" stop-opacity="0.98" />
+          </linearGradient>
+          <linearGradient id="trSideWallDeep" x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#7A1C00" stop-opacity="0.98" />
+            <stop offset="55%" stop-color="#C73808" stop-opacity="0.92" />
+            <stop offset="100%" stop-color="#3B0D00" stop-opacity="0.98" />
+          </linearGradient>
+          <linearGradient id="trAcrylicFace" x1="15%" y1="8%" x2="88%" y2="92%">
+            <stop offset="0%" stop-color="#FF8E47" stop-opacity="0.92" />
+            <stop offset="32%" stop-color="#FF5A1F" stop-opacity="0.86" />
+            <stop offset="68%" stop-color="#B82E00" stop-opacity="0.88" />
+            <stop offset="100%" stop-color="#6E1800" stop-opacity="0.94" />
+          </linearGradient>
+          <linearGradient id="trCausticStreak" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FFF0E0" stop-opacity="0.85" />
+            <stop offset="35%" stop-color="#FF944D" stop-opacity="0.55" />
+            <stop offset="100%" stop-color="#FF5A1F" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="trRimSpecular" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
+            <stop offset="30%" stop-color="#FFC299" stop-opacity="0.85" />
+            <stop offset="70%" stop-color="#FF5A1F" stop-opacity="0.55" />
+            <stop offset="100%" stop-color="#992600" stop-opacity="0.25" />
+          </linearGradient>
+          <linearGradient id="trInnerCore" x1="20%" y1="10%" x2="85%" y2="90%">
+            <stop offset="0%" stop-color="#FFD2B0" stop-opacity="0.45" />
+            <stop offset="45%" stop-color="#FF5A1F" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="#4A1100" stop-opacity="0.65" />
+          </linearGradient>
+          <clipPath id="trFrontFaceClip">
+            <path d="M58 106 C46 102 44 86 55 78 L236 16 C250 11 264 23 261 38 L226 246 C223 261 203 264 195 251 L160 192 L116 254 C109 264 94 263 87 254 L64 226 C57 217 59 203 68 194 L118 134 L58 106 Z" />
+          </clipPath>
+        </defs>
+        <path d="M80 126 C68 122 66 106 77 98 L258 36 C272 31 286 43 283 58 L248 266 C245 281 225 284 217 271 L182 212 L138 274 C131 284 116 283 109 274 L86 246 C79 237 81 223 90 214 L140 154 L80 126 Z" fill="url(#trSideWallDeep)" stroke="#4A1100" stroke-width="1.5" />
+        <path d="M55 104 L118 134 L140 154 L77 124 C67 119 64 109 55 104 Z" fill="url(#trSideWallDark)" />
+        <path d="M64 226 L87 254 L109 274 L86 246 C79 237 78 232 64 226 Z" fill="url(#trSideWallDeep)" />
+        <path d="M87 254 C94 263 109 264 116 254 L160 192 L182 212 L138 274 C131 284 116 283 109 274 L87 254 Z" fill="url(#trSideWallDark)" />
+        <path d="M160 192 L195 251 C203 264 223 261 226 246 L261 38 L283 58 L248 266 C245 281 225 284 217 271 L182 212 L160 192 Z" fill="url(#trSideWallDark)" />
+        <path d="M58 106 C46 102 44 86 55 78 L236 16 C250 11 264 23 261 38 L226 246 C223 261 203 264 195 251 L160 192 L116 254 C109 264 94 263 87 254 L64 226 C57 217 59 203 68 194 L118 134 L58 106 Z" fill="url(#trAcrylicFace)" />
+        <g clip-path="url(#trFrontFaceClip)">
+          <path d="M82 96 L236 42 L208 214 L170 160 L114 236 L82 204 L142 132 L82 96 Z" fill="url(#trInnerCore)" stroke="#FFB380" stroke-opacity="0.45" stroke-width="1.5" />
+          <polygon points="40,70 190,10 218,32 68,125" fill="url(#trCausticStreak)" />
+          <polygon points="182,48 242,24 226,232 194,206" fill="url(#trCausticStreak)" opacity="0.55" />
+          <path d="M74 91 L238 34 L212 224" stroke="#FFE8D6" stroke-opacity="0.72" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+        <path d="M58 106 C46 102 44 86 55 78 L236 16 C250 11 264 23 261 38 L226 246 C223 261 203 264 195 251 L160 192 L116 254 C109 264 94 263 87 254 L64 226 C57 217 59 203 68 194 L118 134 L58 106 Z" stroke="url(#trRimSpecular)" stroke-width="2.4" stroke-linejoin="round" />
+        <path d="M56 79 L235 17" stroke="#FFFFFF" stroke-opacity="0.82" stroke-width="2" stroke-linecap="round" />
+      </svg>
+
+      <!-- Bottom-Left 3D Glossy Burnt-Orange Chevron -->
+      <svg viewBox="0 0 280 280" class="bottom-left-chevron" fill="none">
+        <defs>
+          <linearGradient id="blSideWallDark" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FFB07A" stop-opacity="0.92" />
+            <stop offset="32%" stop-color="#FF5A1F" stop-opacity="0.92" />
+            <stop offset="75%" stop-color="#992600" stop-opacity="0.96" />
+            <stop offset="100%" stop-color="#4A1100" stop-opacity="0.98" />
+          </linearGradient>
+          <linearGradient id="blSideWallDeep" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#3B0D00" stop-opacity="0.98" />
+            <stop offset="55%" stop-color="#B82E00" stop-opacity="0.94" />
+            <stop offset="100%" stop-color="#FF7A38" stop-opacity="0.88" />
+          </linearGradient>
+          <linearGradient id="blAcrylicFace" x1="12%" y1="12%" x2="88%" y2="88%">
+            <stop offset="0%" stop-color="#FF9654" stop-opacity="0.94" />
+            <stop offset="35%" stop-color="#FF5A1F" stop-opacity="0.88" />
+            <stop offset="72%" stop-color="#AD2900" stop-opacity="0.9" />
+            <stop offset="100%" stop-color="#631500" stop-opacity="0.95" />
+          </linearGradient>
+          <linearGradient id="blCausticStreak" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#FF5A1F" stop-opacity="0" />
+            <stop offset="52%" stop-color="#FF9F5E" stop-opacity="0.65" />
+            <stop offset="100%" stop-color="#FFF2E5" stop-opacity="0.9" />
+          </linearGradient>
+          <linearGradient id="blRimSpecular" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#992600" stop-opacity="0.35" />
+            <stop offset="38%" stop-color="#FF7838" stop-opacity="0.7" />
+            <stop offset="78%" stop-color="#FFD2B0" stop-opacity="0.9" />
+            <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.95" />
+          </linearGradient>
+          <clipPath id="blFrontFaceClip">
+            <path d="M24 218 L104 128 L56 96 C44 88 47 70 61 65 L218 22 C233 18 246 31 242 46 L198 206 C193 220 175 223 166 211 L136 168 L64 252 C56 261 42 260 34 251 L22 238 C16 231 17 224 24 218 Z" />
+          </clipPath>
+        </defs>
+        <path d="M42 234 L122 144 L74 112 C62 104 65 86 79 81 L236 38 C251 34 264 47 260 62 L216 222 C211 236 193 239 184 227 L154 184 L82 268 C74 277 60 276 52 267 L40 254 C34 247 35 240 42 234 Z" fill="url(#blSideWallDeep)" stroke="#4A1100" stroke-width="1.5" />
+        <path d="M136 168 L166 211 C175 223 193 220 198 206 L242 46 L260 62 L216 222 C211 236 193 239 184 227 L154 184 L136 168 Z" fill="url(#blSideWallDark)" />
+        <path d="M64 252 L136 168 L154 184 L82 268 C74 277 60 276 52 267 L64 252 Z" fill="url(#blSideWallDark)" />
+        <path d="M24 218 L104 128 L56 96 C44 88 47 70 61 65 L218 22 C233 18 246 31 242 46 L198 206 C193 220 175 223 166 211 L136 168 L64 252 C56 261 42 260 34 251 L22 238 C16 231 17 224 24 218 Z" fill="url(#blAcrylicFace)" />
+        <g clip-path="url(#blFrontFaceClip)">
+          <path d="M42 224 L120 134 L76 86 L220 44 L180 186 L138 144 L60 238 Z" fill="#FF8533" fill-opacity="0.22" stroke="#FFC299" stroke-opacity="0.5" stroke-width="1.5" />
+          <polygon points="26,238 198,36 226,56 54,258" fill="url(#blCausticStreak)" opacity="0.72" />
+          <path d="M72 80 L220 38 L184 190" stroke="#FFE6D1" stroke-opacity="0.78" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+        <path d="M24 218 L104 128 L56 96 C44 88 47 70 61 65 L218 22 C233 18 246 31 242 46 L198 206 C193 220 175 223 166 211 L136 168 L64 252 C56 261 42 260 34 251 L22 238 C16 231 17 224 24 218 Z" stroke="url(#blRimSpecular)" stroke-width="2.2" stroke-linejoin="round" />
+      </svg>
+
+      <!-- Left Editorial Grid -->
+      <div class="editorial">
+        <div class="brand">abdullah<span class="dot">.</span></div>
+
+        <div class="headline-group">
+          <div class="greeting">
+            <span class="muted">Hey, I am </span><span class="orange">Abdullah</span>
+          </div>
+          <h1>
+            <span class="primary">Product Designer</span>
+            <span class="secondary">&amp; Frontend Developer</span>
+          </h1>
+        </div>
+
+        <div class="pill">UI/UX Design Systems · React · JavaScript · Figma</div>
+      </div>
+
+      <!-- Right Concentric Orbital Rings & Official Minimalist Tech Badges -->
+      <div class="orbit-zone">
+        <div class="ring ring-outer"></div>
+        <div class="ring ring-mid"></div>
+        <div class="ring ring-inner"></div>
+        <div class="ring ring-core"></div>
+
+        <!-- Figma -->
+        <div class="badge badge-figma">
+          <svg viewBox="0 0 38 57">
+            <path d="M9.5 19H19V0H9.5a9.5 9.5 0 0 0 0 19Z" fill="#F24E1E" />
+            <path d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19Z" fill="#FF7262" />
+            <path d="M9.5 38H19V19H9.5a9.5 9.5 0 0 0 0 19Z" fill="#A259FF" />
+            <circle cx="28.5" cy="28.5" r="9.5" fill="#1ABCFE" />
+            <path d="M9.5 57a9.5 9.5 0 0 0 9.5-9.5V38H9.5a9.5 9.5 0 0 0 0 19Z" fill="#0ACF83" />
+          </svg>
+        </div>
+
+        <!-- HTML5 -->
+        <div class="badge badge-html">
+          <svg viewBox="0 0 32 36">
+            <path d="M2.9 32.3L0 0h32l-2.9 32.3L16 36l-13.1-3.7Z" fill="#E34F26" />
+            <path d="M16 33.2l10.6-3L29 2.6H16v30.6Z" fill="#EF652A" />
+            <path d="M16 14.5H10.6l-.4-4.1H16V6.4H5.9l1.1 12.1H16v-4Zm0 10.4l-.1.1-4.5-1.2-.3-3.2H7.1l.5 6.3 8.3 2.3.1-.1v-4.2Z" fill="#EBEBEB" />
+            <path d="M16 14.5v4h4.9l-.5 5.3-4.4 1.2v4.2l8.3-2.3.9-10.3.2-2.1H16Zm0-8.1v4h9.7l.3-4H16Z" fill="#FFFFFF" />
+          </svg>
+        </div>
+
+        <!-- CSS3 -->
+        <div class="badge badge-css">
+          <svg viewBox="0 0 32 36">
+            <path d="M2.9 32.3L0 0h32l-2.9 32.3L16 36l-13.1-3.7Z" fill="#1572B6" />
+            <path d="M16 33.2l10.6-3L29 2.6H16v30.6Z" fill="#33A9DC" />
+            <path d="M16 14.2h5.3l.4-4H16V6.3h10.1l-.9 10.6-.2 2.1H16v-4.8Z" fill="#FFFFFF" />
+            <path d="M16 24.9l-4.5-1.2-.3-3.2H7.2l.5 6.3 8.3 2.3v-4.2Zm-4.9-10.7l-.4-4H16V6.3H6l1.1 11.9H16v-4h-4.9Z" fill="#EBEBEB" />
+            <path d="M20.9 18.2l-.5 5.5-4.4 1.2v4.2l8.3-2.3.9-8.6h-4.3Z" fill="#FFFFFF" />
+          </svg>
+        </div>
+
+        <!-- JavaScript -->
+        <div class="badge badge-js">
+          <svg viewBox="0 0 32 32">
+            <rect width="32" height="32" rx="5" fill="#F7DF1E" />
+            <path d="M18.6 24.4c.5.9 1.2 1.6 2.5 1.6 1 0 1.7-.5 1.7-1.2 0-.9-.7-1.2-1.8-1.7l-.6-.3c-1.8-.8-3-1.7-3-3.8 0-1.9 1.4-3.3 3.7-3.3 1.6 0 2.8.6 3.6 2l-2 1.3c-.4-.8-.9-1.1-1.6-1.1-.7 0-1.2.5-1.2 1.1 0 .8.5 1.1 1.6 1.6l.6.3c2.1.9 3.3 1.8 3.3 3.9 0 2.2-1.8 3.5-4.1 3.5-2.3 0-3.8-1.1-4.5-2.6l1.8-1.3Zm-8.2.2c.4.7.8 1.3 1.7 1.3.9 0 1.4-.3 1.4-1.7v-9h2.6v9c0 2.7-1.6 4-3.9 4-2.1 0-3.3-1.1-3.9-2.4l2.1-1.2Z" fill="#111111" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

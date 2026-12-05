@@ -12,6 +12,34 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'resolve-og-metadata',
+        transformIndexHtml(html) {
+          const rawAppUrl = process.env.APP_URL?.trim().replace(/\/+$/, '');
+          if (!rawAppUrl) {
+            return html;
+          }
+          const updatedHtml = html.replace(
+            /content="\/og-image\.png"/g,
+            `content="${rawAppUrl}/og-image.png"`,
+          );
+          return {
+            html: updatedHtml,
+            tags: [
+              {
+                tag: 'link',
+                attrs: {rel: 'canonical', href: `${rawAppUrl}/`},
+                injectTo: 'head',
+              },
+              {
+                tag: 'meta',
+                attrs: {property: 'og:url', content: `${rawAppUrl}/`},
+                injectTo: 'head',
+              },
+            ],
+          };
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
