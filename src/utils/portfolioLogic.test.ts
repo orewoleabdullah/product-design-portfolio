@@ -138,7 +138,7 @@ test('buildPhysicsShapeDescriptors creates 14 corner-clustered glossy shapes on 
 
   for (const s of shapes) {
     assert.ok(s.dropY < 0, `expected ${s.id} to start above top edge`);
-    assert.equal(s.restitution, 0.75);
+    assert.equal(s.restitution, 0.78);
     if (s.cluster === 'left') {
       assert.ok(s.dropX < 1440 * 0.42, `${s.id} should spawn in left cluster`);
     } else {

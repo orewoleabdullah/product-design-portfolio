@@ -136,7 +136,7 @@ export function FooterSection() {
             aria-level={2}
             aria-label="abdullah"
             data-testid="footer-wordmark"
-            className="flex items-baseline justify-center w-full text-[clamp(3.75rem,17.5vw,16.25rem)] font-extrabold tracking-[-0.045em] leading-[0.86] text-white select-none"
+            className="flex items-baseline justify-center w-full text-[clamp(3.75rem,17.5vw,16.25rem)] font-display font-extrabold tracking-[-0.045em] leading-[0.86] text-white select-none"
           >
             {WORDMARK_LETTERS.map((letter, index) => (
               <span

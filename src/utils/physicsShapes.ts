@@ -269,7 +269,7 @@ export function buildPhysicsShapeDescriptors(
       settledY,
       angle: item.angle,
       vx: item.vx,
-      restitution: 0.75,
+      restitution: 0.78,
     };
   });
 }

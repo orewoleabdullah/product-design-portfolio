@@ -395,11 +395,11 @@ export function PhysicsPlaygroundSection({
       Matter.Composite.add(engine.world, shapeBodies);
     };
 
-    // Mouse drag-and-throw constraint; touch uses tap-to-bounce instead.
+    // Mouse drags normally; touch drags are enabled only after a shape hit-test.
     const mouse = Matter.Mouse.create(canvas);
     mouse.pixelRatio = dpr;
 
-    // Keep page scrolling native; touch taps are handled by the pointer listeners below.
+    // Keep page scrolling native; the handlers below block it only for a grabbed shape.
     const mouseEl = mouse.element;
     const rawMouse = mouse as Matter.Mouse & {
       mousemove: EventListener;
@@ -408,7 +408,7 @@ export function PhysicsPlaygroundSection({
       mousewheel?: EventListener;
     };
 
-    // Matter's touch handlers call preventDefault; pointer events below preserve taps without blocking page scroll.
+    // Matter's built-in touch handlers block scrolling even outside shapes.
     mouseEl.removeEventListener('touchmove', rawMouse.mousemove);
     mouseEl.removeEventListener('touchstart', rawMouse.mousedown);
     mouseEl.removeEventListener('touchend', rawMouse.mouseup);
@@ -421,17 +421,32 @@ export function PhysicsPlaygroundSection({
     const mouseConstraint = Matter.MouseConstraint.create(engine, {
       mouse,
       constraint: {
-        stiffness: 0.2,
+        stiffness: 0.25,
         damping: 0.08,
         render: { visible: false },
       },
     });
     Matter.Composite.add(engine.world, mouseConstraint);
+    const touchConstraint = mouseConstraint.constraint as Omit<
+      Matter.Constraint,
+      'bodyB' | 'angleB'
+    > & {
+      bodyB: Matter.Body | null;
+      angleB: number;
+    };
 
-    // Track pointer down vs up for click-to-jump impulse
+    // Track mouse pointer down vs up for click-to-jump impulse.
     let downPoint: { x: number; y: number } | null = null;
     let grabbedBody: Matter.Body | null = null;
     let activePointerId: number | null = null;
+    let activeTouch:
+      | {
+          identifier: number;
+          body: Matter.Body;
+          startPoint: { x: number; y: number };
+          startedAt: number;
+        }
+      | null = null;
 
     const getCanvasPoint = (clientX: number, clientY: number) => {
       const rect = canvas.getBoundingClientRect();
@@ -441,7 +456,156 @@ export function PhysicsPlaygroundSection({
       };
     };
 
+    const findTouchBody = (point: { x: number; y: number }) => {
+      const directHit = Matter.Query.point(shapeBodies, point)[0];
+      if (directHit) return directHit;
+
+      const touchPadding = 10;
+      for (const body of shapeBodies) {
+        const { min, max } = body.bounds;
+        if (
+          point.x < min.x - touchPadding ||
+          point.x > max.x + touchPadding ||
+          point.y < min.y - touchPadding ||
+          point.y > max.y + touchPadding
+        ) {
+          continue;
+        }
+
+        const parts = body.parts.length > 1 ? body.parts.slice(1) : body.parts;
+        for (const part of parts) {
+          for (let i = 0; i < part.vertices.length; i += 1) {
+            const start = part.vertices[i];
+            const end = part.vertices[(i + 1) % part.vertices.length];
+            const segmentX = end.x - start.x;
+            const segmentY = end.y - start.y;
+            const segmentLengthSquared =
+              segmentX * segmentX + segmentY * segmentY;
+            const projection =
+              segmentLengthSquared === 0
+                ? 0
+                : Math.max(
+                    0,
+                    Math.min(
+                      1,
+                      ((point.x - start.x) * segmentX +
+                        (point.y - start.y) * segmentY) /
+                        segmentLengthSquared
+                    )
+                  );
+            const nearestX = start.x + projection * segmentX;
+            const nearestY = start.y + projection * segmentY;
+            if (
+              Math.hypot(point.x - nearestX, point.y - nearestY) <=
+              touchPadding
+            ) {
+              return body;
+            }
+          }
+        }
+      }
+
+      return null;
+    };
+
+    const setTouchMousePosition = (point: { x: number; y: number }) => {
+      mouse.absolute.x = point.x;
+      mouse.absolute.y = point.y;
+      mouse.position.x = point.x * mouse.scale.x + mouse.offset.x;
+      mouse.position.y = point.y * mouse.scale.y + mouse.offset.y;
+    };
+
+    const findTouch = (touches: TouchList, identifier: number) => {
+      for (let i = 0; i < touches.length; i += 1) {
+        if (touches[i].identifier === identifier) return touches[i];
+      }
+      return null;
+    };
+
+    const releaseTouchBody = () => {
+      if (!activeTouch) return null;
+      const body = activeTouch.body;
+      activeTouch = null;
+      mouse.button = -1;
+      touchConstraint.bodyB = null;
+      canvas.style.cursor = 'default';
+      return body;
+    };
+
+    const handleTouchStart = (event: TouchEvent) => {
+      if (activeTouch) {
+        event.preventDefault();
+        return;
+      }
+
+      const touch = event.changedTouches[0];
+      if (!touch) return;
+      const point = getCanvasPoint(touch.clientX, touch.clientY);
+      const body = findTouchBody(point);
+      if (!body) return;
+
+      activeTouch = {
+        identifier: touch.identifier,
+        body,
+        startPoint: point,
+        startedAt: event.timeStamp,
+      };
+
+      setTouchMousePosition(point);
+      mouse.button = 0;
+      mouseConstraint.body = body;
+      mouseConstraint.constraint.bodyB = body;
+      mouseConstraint.constraint.pointA = mouse.position;
+      mouseConstraint.constraint.pointB = {
+        x: point.x - body.position.x,
+        y: point.y - body.position.y,
+      };
+      touchConstraint.angleB = body.angle;
+      Matter.Sleeping.set(body, false);
+      canvas.style.cursor = 'grabbing';
+      event.preventDefault();
+    };
+
+    const handleTouchMove = (event: TouchEvent) => {
+      if (!activeTouch) return;
+      const touch =
+        findTouch(event.changedTouches, activeTouch.identifier) ??
+        findTouch(event.touches, activeTouch.identifier);
+      if (!touch) return;
+
+      const point = getCanvasPoint(touch.clientX, touch.clientY);
+      setTouchMousePosition(point);
+      event.preventDefault();
+    };
+
+    const handleTouchEnd = (event: TouchEvent) => {
+      if (!activeTouch) return;
+      const touch = findTouch(event.changedTouches, activeTouch.identifier);
+      if (!touch) return;
+
+      const point = getCanvasPoint(touch.clientX, touch.clientY);
+      const distance = Math.hypot(
+        point.x - activeTouch.startPoint.x,
+        point.y - activeTouch.startPoint.y
+      );
+      const duration = event.timeStamp - activeTouch.startedAt;
+      const body = releaseTouchBody();
+
+      if (body && duration < 180 && distance < 10 && !reducedMotion) {
+        Matter.Body.setVelocity(body, {
+          x: (Math.random() - 0.5) * 6,
+          y: -12,
+        });
+        Matter.Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.22);
+      }
+    };
+
+    const handleTouchCancel = () => {
+      releaseTouchBody();
+    };
+
     const handlePointerDown = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return;
       if (activePointerId !== null) return;
       activePointerId = event.pointerId;
       const point = getCanvasPoint(event.clientX, event.clientY);
@@ -454,6 +618,7 @@ export function PhysicsPlaygroundSection({
     };
 
     const handlePointerMove = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return;
       if (grabbedBody) {
         canvas.style.cursor = 'grabbing';
         return;
@@ -507,6 +672,12 @@ export function PhysicsPlaygroundSection({
     canvas.addEventListener('pointermove', handlePointerMove);
     window.addEventListener('pointerup', handlePointerUp);
     window.addEventListener('pointercancel', handlePointerCancel);
+    canvas.addEventListener('touchstart', handleTouchStart, { passive: false });
+    canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
+    canvas.addEventListener('touchend', handleTouchEnd, { passive: false });
+    canvas.addEventListener('touchcancel', handleTouchCancel, {
+      passive: false,
+    });
 
     // Resize sync for canvas & boundary walls
     const handleResize = () => {
@@ -655,6 +826,10 @@ export function PhysicsPlaygroundSection({
       canvas.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerup', handlePointerUp);
       window.removeEventListener('pointercancel', handlePointerCancel);
+      canvas.removeEventListener('touchstart', handleTouchStart);
+      canvas.removeEventListener('touchmove', handleTouchMove);
+      canvas.removeEventListener('touchend', handleTouchEnd);
+      canvas.removeEventListener('touchcancel', handleTouchCancel);
       Matter.Composite.clear(engine.world, false);
       Matter.Engine.clear(engine);
     };
@@ -674,7 +849,7 @@ export function PhysicsPlaygroundSection({
       <canvas
         ref={canvasRef}
         data-testid="physics-canvas"
-        aria-label="Interactive 3D-shaded physics shapes. Drag shapes with a mouse or tap them to make them bounce."
+        aria-label="Interactive 3D-shaded physics shapes. Drag with a mouse or touch; tap a shape to make it bounce."
         className="physics-playground-canvas absolute inset-0 w-full h-full z-10 block select-none touch-pan-y"
       />
 
