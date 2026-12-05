@@ -1,9 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PROJECTS } from '../data/portfolio';
+import {
+  MARQUEE_BOTTOM_ROW_NAMES,
+  MARQUEE_TOP_ROW_NAMES,
+  PROJECTS,
+  SKILL_GROUPS,
+} from '../data/portfolio';
 import {
   buildFormSubmitPayload,
   buildMailtoHref,
+  checkSkillMarqueeAlignment,
   computeOrbitPosition,
   filterProjects,
   formatProjectMetadata,
@@ -170,6 +176,40 @@ test('computeMagneticOffset clamps cursor pull strictly within maxOffset bounds'
   assert.deepEqual(
     computeMagneticOffset(150, 210, { left: 0, top: 0, width: 0, height: 40 }, 4),
     { x: 0, y: 0 }
+  );
+});
+
+test('Languages & Development skill card aligns 100% with marquee developer tools without duplicating design tools', () => {
+  const allMarqueeTools = [...MARQUEE_TOP_ROW_NAMES, ...MARQUEE_BOTTOM_ROW_NAMES];
+  const result = checkSkillMarqueeAlignment(allMarqueeTools, SKILL_GROUPS);
+
+  assert.equal(result.isAligned, true);
+  assert.deepEqual(result.missingFromDevCard, []);
+  assert.deepEqual(result.duplicatedDesignTools, []);
+
+  const devGroup = SKILL_GROUPS.find((g) => g.id === 'languages-development');
+  assert.deepEqual(
+    devGroup?.items.map((item) => item.name),
+    [
+      'HTML5',
+      'CSS3',
+      'JavaScript',
+      'TypeScript',
+      'React',
+      'Tailwind CSS',
+      'Python',
+      'Kotlin',
+      'Java',
+      'Git',
+      'GitHub',
+      'Vercel',
+    ]
+  );
+
+  const designGroup = SKILL_GROUPS.find((g) => g.id === 'design-prototyping');
+  assert.deepEqual(
+    designGroup?.items.map((item) => item.name),
+    ['Figma', 'Canva']
   );
 });
 

@@ -79,6 +79,30 @@ export const NAV_LINKS = [
   { id: 'connect', label: 'Connect', href: '#connect' },
 ] as const;
 
+export const MARQUEE_TOP_ROW_NAMES = [
+  'Java',
+  'Git',
+  'Vercel',
+  'Figma',
+  'HTML5',
+  'CSS3',
+  'JavaScript',
+  'Python',
+  'Kotlin',
+] as const;
+
+export const MARQUEE_BOTTOM_ROW_NAMES = [
+  'Figma',
+  'React',
+  'Tailwind CSS',
+  'TypeScript',
+  'GitHub',
+  'Canva',
+  'Vercel',
+  'Python',
+  'JavaScript',
+] as const;
+
 export const SKILL_GROUPS: SkillGroup[] = [
   {
     id: 'core-disciplines',
@@ -108,12 +132,18 @@ export const SKILL_GROUPS: SkillGroup[] = [
     title: 'Languages & Development',
     subtitle: 'Implementation stack & version control',
     items: [
-      { name: 'HTML', detail: 'Semantic structure & accessibility' },
-      { name: 'CSS', detail: 'Modern responsive layouts & systems' },
-      { name: 'Python', detail: 'Problem solving & scripting' },
-      { name: 'Kotlin', detail: 'Mobile application foundations' },
-      { name: 'Java', detail: 'Object-oriented programming' },
-      { name: 'Git', detail: 'Version control & collaboration' },
+      { name: 'HTML5' },
+      { name: 'CSS3' },
+      { name: 'JavaScript' },
+      { name: 'TypeScript' },
+      { name: 'React' },
+      { name: 'Tailwind CSS' },
+      { name: 'Python' },
+      { name: 'Kotlin' },
+      { name: 'Java' },
+      { name: 'Git' },
+      { name: 'GitHub' },
+      { name: 'Vercel' },
     ],
   },
   {

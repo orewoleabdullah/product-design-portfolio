@@ -1,4 +1,8 @@
-import type { ProjectCategory, ProjectItem } from '../data/portfolio';
+import type {
+  ProjectCategory,
+  ProjectItem,
+  SkillGroup,
+} from '../data/portfolio';
 
 export interface ContactFormValues {
   name: string;
@@ -154,6 +158,38 @@ export function computeMagneticOffset(
   return {
     x: Number((normalizedX * maxOffset).toFixed(2)),
     y: Number((normalizedY * maxOffset).toFixed(2)),
+  };
+}
+
+export interface SkillMarqueeAlignmentResult {
+  isAligned: boolean;
+  missingFromDevCard: string[];
+  duplicatedDesignTools: string[];
+}
+
+export function checkSkillMarqueeAlignment(
+  marqueeTools: readonly string[],
+  skillGroups: readonly SkillGroup[]
+): SkillMarqueeAlignmentResult {
+  const designGroup = skillGroups.find((g) => g.id === 'design-prototyping');
+  const devGroup = skillGroups.find((g) => g.id === 'languages-development');
+
+  const designSet = new Set((designGroup?.items ?? []).map((item) => item.name));
+  const devSet = new Set((devGroup?.items ?? []).map((item) => item.name));
+
+  const uniqueMarqueeTools = Array.from(new Set(marqueeTools));
+  const missingFromDevCard = uniqueMarqueeTools.filter(
+    (tool) => !designSet.has(tool) && !devSet.has(tool)
+  );
+  const duplicatedDesignTools = uniqueMarqueeTools.filter(
+    (tool) => designSet.has(tool) && devSet.has(tool)
+  );
+
+  return {
+    isAligned:
+      missingFromDevCard.length === 0 && duplicatedDesignTools.length === 0,
+    missingFromDevCard,
+    duplicatedDesignTools,
   };
 }
 
