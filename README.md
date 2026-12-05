@@ -6,7 +6,7 @@ A responsive personal portfolio for Abdullah Orewole, showcasing product design 
 
 - Responsive portfolio sections for introduction, skills, projects, experience, and contact.
 - Filterable project gallery with project detail modals.
-- Contact form that validates input and prepares a message in the visitor's email app; it does not submit to a backend.
+- Contact form that validates input and sends messages through FormSubmit, with a direct email fallback.
 - Resume download and links to project demos, prototypes, and professional profiles.
 
 ## Tech stack
@@ -14,6 +14,7 @@ A responsive personal portfolio for Abdullah Orewole, showcasing product design 
 - React 19 and TypeScript
 - Vite 8
 - Tailwind CSS 4
+- Matter.js for the interactive physics playground
 - Lucide icons
 
 ## Requirements
@@ -56,4 +57,4 @@ The repository includes [`vercel.json`](./vercel.json), which configures Vercel 
 - Build with `npm run build`
 - Serve the generated `dist/` directory
 
-Import the repository into Vercel and deploy from the repository root. The Node.js requirement is declared in `package.json`; no server process or environment variables are required for the portfolio's current features.
+Import the repository into Vercel and deploy from the repository root. The Node.js requirement is declared in `package.json`; no server process or environment variables are required. The contact form uses FormSubmit as an external service and may require confirming the recipient email address on its first submission.
