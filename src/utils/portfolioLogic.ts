@@ -251,3 +251,69 @@ export function computeTimelineDotThreshold(
   return Number((0.08 + (clampedIndex / (total - 1)) * 0.76).toFixed(3));
 }
 
+export interface ProcessCardGeometry {
+  top: number;
+  height: number;
+}
+
+export function computeActiveProcessCardIndex(
+  cards: readonly ProcessCardGeometry[],
+  viewportHeight: number
+): number | null {
+  if (cards.length === 0 || viewportHeight <= 0) {
+    return null;
+  }
+
+  const viewportCenter = viewportHeight / 2;
+  const visibleEntries = cards
+    .map((card, index) => {
+      const bottom = card.top + card.height;
+      const center = card.top + card.height / 2;
+      return {
+        index,
+        top: card.top,
+        bottom,
+        center,
+        distance: Math.abs(center - viewportCenter),
+      };
+    })
+    .filter(
+      (entry) =>
+        entry.bottom > viewportHeight * 0.14 &&
+        entry.top < viewportHeight * 0.86
+    );
+
+  if (visibleEntries.length === 0) {
+    return null;
+  }
+
+  let minDistance = Infinity;
+  for (const entry of visibleEntries) {
+    if (entry.distance < minDistance) {
+      minDistance = entry.distance;
+    }
+  }
+
+  if (minDistance > viewportHeight * 0.44) {
+    return null;
+  }
+
+  const activeRow = visibleEntries.filter(
+    (entry) => Math.abs(entry.distance - minDistance) <= 12
+  );
+
+  if (activeRow.length === 1) {
+    return activeRow[0].index;
+  }
+
+  const rowCenter = activeRow[0].center;
+  const bandStart = viewportHeight * 0.82;
+  const bandEnd = viewportHeight * 0.18;
+  const progress = Math.max(
+    0,
+    Math.min(0.9999, (bandStart - rowCenter) / (bandStart - bandEnd))
+  );
+  const slot = Math.floor(progress * activeRow.length);
+  return activeRow[slot]?.index ?? activeRow[0].index;
+}
+

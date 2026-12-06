@@ -167,11 +167,23 @@
   font-weight: 800;
   letter-spacing: -0.08em;
   line-height: 0.9;
-  transition: color 180ms ease-out;
 }
 
-.process-card:hover .process-number {
-  color: #ff5a1f;
+.process-number-nudge {
+  display: inline-block;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.process-card[data-scroll-active='true'] {
+  border-color: rgba(255, 90, 31, 0.35);
+}
+
+.process-card:hover {
+  border-color: rgba(255, 90, 31, 0.45);
+}
+
+.process-card:hover .process-number-nudge {
+  transform: translateX(3px);
 }
 
 .tool-ticker-viewport {

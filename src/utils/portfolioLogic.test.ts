@@ -306,3 +306,38 @@ test('PERSONAL_INFO exposes valid WhatsApp direct chat link', () => {
   assert.equal(PERSONAL_INFO.whatsappLabel, 'WhatsApp');
 });
 
+test('computeActiveProcessCardIndex highlights centered stacked card on mobile and progresses across desktop row', async () => {
+  const { computeActiveProcessCardIndex } = await import('./portfolioLogic');
+
+  // Stacked mobile cards inside an 844px viewport: card index 1 is centered near 422px
+  const stackedMobile = [
+    { top: 20, height: 260 },
+    { top: 300, height: 260 },
+    { top: 580, height: 260 },
+    { top: 860, height: 260 },
+  ];
+  assert.equal(computeActiveProcessCardIndex(stackedMobile, 844), 1);
+
+  // Desktop 4-column row: sweeps 0 -> 3 as row travels upward through viewport
+  const desktopEarly = [
+    { top: 540, height: 260 },
+    { top: 540, height: 260 },
+    { top: 540, height: 260 },
+    { top: 540, height: 260 },
+  ];
+  const desktopLate = [
+    { top: 120, height: 260 },
+    { top: 120, height: 260 },
+    { top: 120, height: 260 },
+    { top: 120, height: 260 },
+  ];
+  assert.equal(computeActiveProcessCardIndex(desktopEarly, 900), 0);
+  assert.equal(computeActiveProcessCardIndex(desktopLate, 900), 3);
+
+  // Off-screen cards return null
+  assert.equal(
+    computeActiveProcessCardIndex([{ top: 980, height: 260 }], 900),
+    null
+  );
+});
+
