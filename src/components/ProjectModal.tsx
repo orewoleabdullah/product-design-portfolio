@@ -15,6 +15,7 @@ import {
   formatSlideCounter,
   getProjectImages,
 } from '../utils/portfolioLogic';
+import { BrowserShowcaseFrame } from './BrowserShowcaseFrame';
 import { SPRING_UI } from './MotionPrimitives';
 
 interface ProjectModalProps {
@@ -239,21 +240,66 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                         <div
                           key={`${project.id}-slide-${idx}`}
                           data-testid={`modal-slide-${idx}`}
-                          className="relative w-full h-full shrink-0 snap-center flex items-center justify-center p-2 sm:p-4 bg-[#050505]"
+                          className={`relative w-full h-full shrink-0 snap-center flex items-center justify-center bg-[#050505] ${
+                            project.showcaseVariant === 'browser' ||
+                            project.showcaseVariant === 'dual-phone'
+                              ? 'p-0'
+                              : 'p-2 sm:p-4'
+                          }`}
                         >
                           {!slideFailed ? (
-                            <img
-                              src={imageSrc}
-                              alt={`${project.title} — slide ${idx + 1} of ${images.length}`}
-                              referrerPolicy="no-referrer"
-                              onError={() =>
-                                setFailedSlides((prev) => ({
-                                  ...prev,
-                                  [idx]: true,
-                                }))
-                              }
-                              className="max-h-full max-w-full w-auto h-auto object-contain rounded-lg select-none"
-                            />
+                            project.showcaseVariant === 'browser' ? (
+                              <BrowserShowcaseFrame
+                                variant="modal"
+                                imageSrc={imageSrc}
+                                imageAlt={`${project.title} — slide ${idx + 1} of ${images.length}`}
+                                urlLabel={project.browserUrl}
+                                cropScrollbarEdge={project.browserCropScrollbar}
+                                viewportBgClass={project.browserViewportBgClass}
+                                onImageError={() =>
+                                  setFailedSlides((prev) => ({
+                                    ...prev,
+                                    [idx]: true,
+                                  }))
+                                }
+                              />
+                            ) : project.showcaseVariant === 'dual-phone' ? (
+                              <div
+                                style={{
+                                  background:
+                                    'radial-gradient(circle at 75% 25%, rgba(255, 90, 31, 0.15), transparent 65%), #080808',
+                                }}
+                                className="w-full h-full flex items-center justify-center p-3 sm:p-5"
+                              >
+                                <div className="h-full max-h-full aspect-[576/1280] rounded-[24px] border border-white/[0.16] bg-[#121212] p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.85)] overflow-hidden">
+                                  <img
+                                    src={imageSrc}
+                                    alt={`${project.title} — ${idx === 0 ? 'Dark Mode' : 'Light Mode'} (${idx + 1} of ${images.length})`}
+                                    referrerPolicy="no-referrer"
+                                    onError={() =>
+                                      setFailedSlides((prev) => ({
+                                        ...prev,
+                                        [idx]: true,
+                                      }))
+                                    }
+                                    className="w-full h-full object-cover object-top rounded-[18px] select-none"
+                                  />
+                                </div>
+                              </div>
+                            ) : (
+                              <img
+                                src={imageSrc}
+                                alt={`${project.title} — slide ${idx + 1} of ${images.length}`}
+                                referrerPolicy="no-referrer"
+                                onError={() =>
+                                  setFailedSlides((prev) => ({
+                                    ...prev,
+                                    [idx]: true,
+                                  }))
+                                }
+                                className="max-h-full max-w-full w-auto h-auto object-contain rounded-lg select-none"
+                              />
+                            )
                           ) : (
                             <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#080808]">
                               <Layers
@@ -299,6 +345,20 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                   )}
                 </div>
 
+                {/* Per-Slide Context Caption */}
+                {project.slideCaptions?.[activeSlide] && (
+                  <div
+                    data-testid="modal-slide-caption"
+                    className="flex items-center gap-2.5 rounded-lg border border-white/[0.08] bg-white/[0.02] px-3.5 py-2 text-xs sm:text-[13px] font-medium text-white/90"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF5A1F]"
+                    />
+                    <span>{project.slideCaptions[activeSlide]}</span>
+                  </div>
+                )}
+
                 {/* Interactive Thumbnail Filmstrip & Slide Counter */}
                 {hasMultipleSlides && (
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
@@ -326,7 +386,11 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                               src={thumbSrc}
                               alt=""
                               referrerPolicy="no-referrer"
-                              className="w-full h-full object-cover"
+                              className={`w-full h-full ${
+                                project.imageFitClass?.includes('object-contain')
+                                  ? 'object-contain bg-[#080808] p-0.5'
+                                  : 'object-cover'
+                              }`}
                             />
                           </button>
                         );

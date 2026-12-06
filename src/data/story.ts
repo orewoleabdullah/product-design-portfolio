@@ -170,8 +170,8 @@ export const STORY_PROJECT_MILESTONES: StoryProjectMilestone[] = [
     summary:
       'Translated high-fidelity Figma screens for a Nigerian student-focused fintech landing page directly into clean, responsive production HTML and CSS with a clear waitlist journey.',
     tools: ['Figma', 'HTML5', 'CSS3', 'Responsive UI'],
-    url: 'https://www.figma.com/design/y6zMd0K2FrVZKXRf7UlyC3/Abdullah---NACOS-Bootcamp?node-id=0-1&t=bdd5giMYGOveStvD-1',
-    linkLabel: 'Inspect Figma Prototype',
+    url: 'https://www.figma.com/proto/y6zMd0K2FrVZKXRf7UlyC3/KOPO---Abdullah---NACOS-Bootcamp?node-id=66-2&t=YdSCXI1SkkZnaMja-1&scaling=scale-down&content-scaling=fixed&page-id=0%3A1',
+    linkLabel: 'View Prototype',
   },
 ];
 

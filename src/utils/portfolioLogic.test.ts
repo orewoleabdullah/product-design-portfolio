@@ -42,15 +42,16 @@ test('filterProjects supports All and all 4 archive categories', () => {
 
   assert.deepEqual(
     filterProjects(PROJECTS, 'UI/UX Design').map((p) => p.id),
-    ['shopee', 'smart-trackboard', 'ile']
+    ['shopee', 'smart-trackboard']
   );
 
   const graphics = filterProjects(PROJECTS, 'Graphic & Brand Design');
   assert.deepEqual(
     graphics.map((p) => p.id),
-    ['orion-brand-identity']
+    ['orion-brand-identity', 'sheikh-shafii-lecture-app-posters']
   );
   assert.equal(graphics[0].images.length, 4);
+  assert.equal(graphics[1].images.length, 7);
 });
 
 test('getFlagshipProjects returns strictly the 4 homepage flagship projects', () => {
@@ -442,4 +443,93 @@ test('Site-wide corrections apply cleanly across portfolio and story data', asyn
   const combinedText = `${JSON.stringify(ACHIEVEMENT_HIGHLIGHTS)} ${JSON.stringify(COMMUNITY_LEADERSHIP)} ${JSON.stringify(story)}`;
   assert.equal(/Campus Innovators 14-Day Challenge Participant/i.test(combinedText), false);
 });
+
+test('CampusPath uses attached screenshot inside browser showcase frame', () => {
+  const campuspath = PROJECTS.find((p) => p.id === 'campuspath');
+  assert.ok(campuspath);
+  assert.equal(campuspath.coverImage, '/assets/aistudio/image_620bffe2.png');
+  assert.deepEqual(campuspath.images, ['/assets/aistudio/image_620bffe2.png']);
+  assert.equal(campuspath.showcaseVariant, 'browser');
+  assert.equal(campuspath.browserUrl, 'campuspath.app');
+});
+
+test('Dhikr Counter uses Dark and Light screenshots inside dual-phone showcase and 2-slide modal gallery', () => {
+  const dhikr = PROJECTS.find((p) => p.id === 'dhikr-counter');
+  assert.ok(dhikr);
+  assert.equal(dhikr.coverImage, '/assets/aistudio/image_238e10c2.png');
+  assert.deepEqual(dhikr.images, [
+    '/assets/aistudio/image_238e10c2.png',
+    '/assets/aistudio/image_03ffa61b.png',
+  ]);
+  assert.equal(dhikr.showcaseVariant, 'dual-phone');
+});
+
+test('Ilé project is completely removed while Ile-Ife location remains preserved', () => {
+  assert.equal(PROJECTS.some((p) => p.id === 'ile' || /\bilé\b/i.test(p.title)), false);
+  assert.equal(/project_ile_showcase/i.test(JSON.stringify(PROJECTS)), false);
+  assert.ok(PERSONAL_INFO.location.includes('Ile-Ife'));
+});
+
+test('Kopo uses attached landing screenshot inside kopo.app browser frame and updated Figma prototype URL site-wide', async () => {
+  const story = await import('../data/story');
+  const expectedUrl =
+    'https://www.figma.com/proto/y6zMd0K2FrVZKXRf7UlyC3/KOPO---Abdullah---NACOS-Bootcamp?node-id=66-2&t=YdSCXI1SkkZnaMja-1&scaling=scale-down&content-scaling=fixed&page-id=0%3A1';
+  const expectedImage =
+    '/assets/aistudio/_250D82A6-2FB7-4CA6-851E-9A7D7A1A3C90__ef113bea.png';
+
+  const kopo = PROJECTS.find((p) => p.id === 'kopo');
+  assert.ok(kopo);
+  assert.equal(kopo.coverImage, expectedImage);
+  assert.deepEqual(kopo.images, [expectedImage]);
+  assert.equal(kopo.showcaseVariant, 'browser');
+  assert.equal(kopo.browserUrl, 'kopo.app');
+  assert.equal(Boolean(kopo.browserCropScrollbar), false);
+  assert.equal(kopo.primaryUrl, expectedUrl);
+  assert.equal(kopo.primaryLabel, 'View Prototype');
+  assert.equal(kopo.figmaUrl, expectedUrl);
+
+  const kopoMilestone = story.STORY_PROJECT_MILESTONES.find(
+    (m) => m.id === 'kopo'
+  );
+  assert.ok(kopoMilestone);
+  assert.equal(kopoMilestone.url, expectedUrl);
+  assert.equal(kopoMilestone.linkLabel, 'View Prototype');
+
+  const combined = `${JSON.stringify(PROJECTS)} ${JSON.stringify(story)}`;
+  assert.equal(/project_kopo_showcase/i.test(combined), false);
+  assert.equal(/figma\.com\/design\/y6zMd0K2FrVZKXRf7UlyC3/i.test(combined), false);
+});
+
+test('GradePoint preserves existing artwork inside unified dark browser showcase frame', () => {
+  const gradepoint = PROJECTS.find((p) => p.id === 'gradepoint');
+  assert.ok(gradepoint);
+  assert.equal(
+    gradepoint.coverImage,
+    '/assets/aistudio/GPA_Calculator_Free_42ffb770.png'
+  );
+  assert.deepEqual(gradepoint.images, [
+    '/assets/aistudio/GPA_Calculator_Free_42ffb770.png',
+  ]);
+  assert.equal(gradepoint.showcaseVariant, 'browser');
+  assert.equal(gradepoint.browserUrl, 'gradepoint');
+  assert.equal(gradepoint.browserViewportBgClass, 'bg-[#0C1226]');
+});
+
+test('Sheikh Shafii 7-slide campaign uses all 7 posters, captions, and uncropped object-contain framing', () => {
+  const campaign = PROJECTS.find(
+    (p) => p.id === 'sheikh-shafii-lecture-app-posters'
+  );
+  assert.ok(campaign);
+  assert.equal(campaign.category, 'Graphic & Brand Design');
+  assert.equal(campaign.featured, false);
+  assert.equal(campaign.images.length, 7);
+  assert.equal(campaign.slideCaptions?.length, 7);
+  assert.equal(campaign.coverImage, campaign.images[0]);
+  assert.ok(campaign.imageFitClass?.includes('object-contain'));
+  assert.equal(formatSlideCounter(0, 7), '01 / 07');
+  assert.equal(formatSlideCounter(6, 7), '07 / 07');
+});
+
+
+
 

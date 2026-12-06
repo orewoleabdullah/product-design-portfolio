@@ -23,6 +23,8 @@ export interface ProjectItem {
    * arrow navigation, and thumbnail filmstrip.
    */
   images: string[];
+  /** Optional per-slide titles/captions rendered dynamically in the detail modal */
+  slideCaptions?: string[];
   /** Tools, languages, or design disciplines shown on the card & modal */
   tools: string[];
   /** Concise 1-2 line overview rendered on gallery cards */
@@ -44,6 +46,10 @@ export interface ProjectItem {
   imageFitClass?: string;
   imageCropClass?: string;
   maskCornerWatermark?: boolean;
+  showcaseVariant?: 'browser' | 'dual-phone';
+  browserUrl?: string;
+  browserCropScrollbar?: boolean;
+  browserViewportBgClass?: string;
 }
 
 export const PROJECT_CATEGORIES: ProjectCategory[] = [
@@ -70,6 +76,9 @@ export const PROJECTS: ProjectItem[] = [
     featured: true,
     coverImage: '/assets/aistudio/GPA_Calculator_Free_42ffb770.png',
     images: ['/assets/aistudio/GPA_Calculator_Free_42ffb770.png'],
+    showcaseVariant: 'browser',
+    browserUrl: 'gradepoint',
+    browserViewportBgClass: 'bg-[#0C1226]',
     tools: ['HTML5', 'CSS3', 'JavaScript', 'Vercel'],
     summary:
       'Web-based GPA & CGPA calculator helping university students calculate, track, and understand their academic standing.',
@@ -87,15 +96,18 @@ export const PROJECTS: ProjectItem[] = [
     primaryLabel: 'Live Demo',
     secondaryUrl: 'https://github.com/orewoleabdullah/gradepoint',
     secondaryLabel: 'GitHub',
-    imageFitClass: 'object-contain bg-[#0C1226]',
   },
   {
     id: 'dhikr-counter',
     title: 'Dhikr Counter — Ad-Free Android App',
     category: 'Mobile Apps',
     featured: true,
-    coverImage: '/src/assets/images/project_dhikr_showcase_1796497884483.jpg',
-    images: ['/src/assets/images/project_dhikr_showcase_1796497884483.jpg'],
+    coverImage: '/assets/aistudio/image_238e10c2.png',
+    images: [
+      '/assets/aistudio/image_238e10c2.png',
+      '/assets/aistudio/image_03ffa61b.png',
+    ],
+    showcaseVariant: 'dual-phone',
     tools: ['Kotlin', 'Jetpack Compose', 'Android'],
     summary:
       'Distraction-free, offline-first Android dhikr counter featuring custom targets, haptic feedback, undo last tap, presets, daily stats, and dark/light themes.',
@@ -119,8 +131,11 @@ export const PROJECTS: ProjectItem[] = [
     title: 'CampusPath — CS50 Final Project',
     category: 'Web & Full-Stack',
     featured: true,
-    coverImage: '/src/assets/images/project_campuspath_showcase_1796497882721.jpg',
-    images: ['/src/assets/images/project_campuspath_showcase_1796497882721.jpg'],
+    coverImage: '/assets/aistudio/image_620bffe2.png',
+    images: ['/assets/aistudio/image_620bffe2.png'],
+    showcaseVariant: 'browser',
+    browserUrl: 'campuspath.app',
+    browserCropScrollbar: true,
     tools: ['Python', 'Flask', 'SQLite', 'HTML/CSS'],
     summary:
       'Opportunity discovery platform enabling students to register, search, filter, and save verified academic and career opportunities with admin management.',
@@ -144,8 +159,14 @@ export const PROJECTS: ProjectItem[] = [
     title: 'Kopo — Student Finance Landing Page',
     category: 'Web & Full-Stack',
     featured: true,
-    coverImage: '/src/assets/images/project_kopo_showcase_1796400559812.jpg',
-    images: ['/src/assets/images/project_kopo_showcase_1796400559812.jpg'],
+    coverImage:
+      '/assets/aistudio/_250D82A6-2FB7-4CA6-851E-9A7D7A1A3C90__ef113bea.png',
+    images: [
+      '/assets/aistudio/_250D82A6-2FB7-4CA6-851E-9A7D7A1A3C90__ef113bea.png',
+    ],
+    showcaseVariant: 'browser',
+    browserUrl: 'kopo.app',
+    browserViewportBgClass: 'bg-white',
     tools: ['Figma', 'HTML5', 'CSS3', 'GitHub Pages'],
     summary:
       "Responsive product landing page tailored to Nigerian students' financial challenges, translated from Figma into clean production HTML/CSS with waitlist CTA.",
@@ -160,10 +181,10 @@ export const PROJECTS: ProjectItem[] = [
       'Structured storytelling sections leading to a focused student waitlist conversion flow.',
     ],
     primaryUrl:
-      'https://www.figma.com/design/y6zMd0K2FrVZKXRf7UlyC3/Abdullah---NACOS-Bootcamp?node-id=0-1&t=bdd5giMYGOveStvD-1',
+      'https://www.figma.com/proto/y6zMd0K2FrVZKXRf7UlyC3/KOPO---Abdullah---NACOS-Bootcamp?node-id=66-2&t=YdSCXI1SkkZnaMja-1&scaling=scale-down&content-scaling=fixed&page-id=0%3A1',
     primaryLabel: 'View Prototype',
     figmaUrl:
-      'https://www.figma.com/design/y6zMd0K2FrVZKXRf7UlyC3/Abdullah---NACOS-Bootcamp?node-id=0-1&t=bdd5giMYGOveStvD-1',
+      'https://www.figma.com/proto/y6zMd0K2FrVZKXRf7UlyC3/KOPO---Abdullah---NACOS-Bootcamp?node-id=66-2&t=YdSCXI1SkkZnaMja-1&scaling=scale-down&content-scaling=fixed&page-id=0%3A1',
   },
   {
     id: 'konect',
@@ -241,27 +262,6 @@ export const PROJECTS: ProjectItem[] = [
       'https://www.figma.com/design/s50mwKNe3HzZ4hx3VMbEQG/Smart-Trackboard?node-id=0-1&t=lQyrljb7MYottYPH-1',
   },
   {
-    id: 'ile',
-    title: 'Ilé — Student Hostel & Housing Discovery UI/UX',
-    category: 'UI/UX Design',
-    featured: false,
-    coverImage: '/src/assets/images/project_ile_showcase_1796547327514.jpg',
-    images: ['/src/assets/images/project_ile_showcase_1796547327514.jpg'],
-    tools: ['Figma', 'UI/UX', 'Design System', 'Mobile & Web'],
-    summary:
-      'Verified campus accommodation discovery experience pairing map-first hostel filtering with transparent pricing and responsive booking screens.',
-    details:
-      'Crafted across desktop and mobile viewports in Figma to simplify student hostel hunting around university towns with clear amenity tags, price sliders, and verified listings.',
-    date: '2026',
-    deliverable: 'UI/UX Product Concept',
-    metadataLine: 'UI/UX Design · Product Concept',
-    highlights: [
-      'Unified map-filter sidebar and scannable property cards tailored for off-campus student housing.',
-      'Consistent mobile and desktop component tokens designed for rapid developer handoff.',
-      'Clear amenity breakdowns, transparent annual pricing, and verified inspection status cues.',
-    ],
-  },
-  {
     id: 'orion-brand-identity',
     title: 'Orion Brand Identity & Visual System',
     category: 'Graphic & Brand Design',
@@ -281,5 +281,45 @@ export const PROJECTS: ProjectItem[] = [
     date: '2026',
     deliverable: '4-Slide Brand System',
     metadataLine: 'Graphic & Brand Design · Identity Suite',
+  },
+  {
+    id: 'sheikh-shafii-lecture-app-posters',
+    title: 'Sheikh Shafii Lecture App — Social Launch & Feature Campaign',
+    category: 'Graphic & Brand Design',
+    featured: false,
+    coverImage:
+      '/assets/aistudio/Series_download___One_series._One_tap.__1__6a4a5334.png',
+    images: [
+      '/assets/aistudio/Series_download___One_series._One_tap.__1__6a4a5334.png',
+      '/assets/aistudio/Al-Fatwa___Ongoing_guidance__2__dc624f62.png',
+      '/assets/aistudio/Ask_the_Sheikh___Ask._Learn._Reflect._c61bbd58.png',
+      '/assets/aistudio/Feedback___Your_voice_matters_4cb3e883.png',
+      '/assets/aistudio/iOS_incoming___Sheikh_Shafii_fd3047cd.png',
+      '/assets/aistudio/New_app_update___Sheikh_Shafii_308ec3e9.png',
+      '/assets/aistudio/New_series_updates___Sheikh_Shafii_8086eedf.png',
+    ],
+    slideCaptions: [
+      '01 · One Series. One Tap. — Offline batch series download feature spotlight',
+      '02 · Ongoing Series: Al-Fatwa — Real questions, relevant answers & trending topics',
+      '03 · Ask The Sheikh — In-app direct Q&A feature walkthrough',
+      '04 · Your Voice Matters — User feedback & community-driven app improvement',
+      '05 · iOS Incoming — Cross-platform iPhone release teaser',
+      '06 · New App Update — Release announcement & feature upgrade visual',
+      '07 · New Series Updates — Content library expansion (Halqah, From The Minbar, History of Palestine)',
+    ],
+    tools: [
+      'Figma',
+      'Social Media Campaign',
+      'Product Marketing Design',
+      'Visual System',
+    ],
+    summary:
+      '7-poster social media feature announcement and product launch campaign for the Sheikh Shafii mobile lecture application.',
+    details:
+      'Designed a cohesive 7-part social poster series for the Sheikh Shafii Lecture App—unifying deep emerald geometric patterning, high-contrast gold callout badges, annotated mobile UI mockups, and a consistent cream Google Play / iOS download footer optimized for WhatsApp, Instagram, and X.',
+    date: '2026',
+    deliverable: '7-Slide Campaign System',
+    metadataLine: 'Graphic & Brand Design · 7-Poster Series',
+    imageFitClass: 'object-contain bg-[#080808] p-2 sm:p-3',
   },
 ];

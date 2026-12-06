@@ -23,6 +23,8 @@ import {
   VIEWPORT_ONCE,
 } from './MotionPrimitives';
 import { MORE_EXPLORATIONS } from '../data/portfolio';
+import { BrowserShowcaseFrame } from './BrowserShowcaseFrame';
+import { DualPhoneShowcaseFrame } from './DualPhoneShowcaseFrame';
 import { ProjectModal } from './ProjectModal';
 
 interface ProjectsSectionProps {
@@ -102,35 +104,64 @@ export function ProjectsSection({ onOpenArchive }: ProjectsSectionProps) {
                   className="relative block aspect-[4/3] w-full cursor-pointer overflow-hidden border-b border-white/[0.1] bg-[#080808] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF5A1F]"
                 >
                   {slides.length > 1 && (
-                    <span className="pointer-events-none absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/[0.16] bg-[#080808]/85 backdrop-blur-md px-2.5 py-1 font-mono text-[11px] font-medium text-white">
+                    <span className="pointer-events-none absolute top-3 right-3 z-30 inline-flex items-center gap-1.5 rounded-full border border-white/[0.16] bg-[#080808]/85 backdrop-blur-md px-2.5 py-1 font-mono text-[11px] font-medium text-white">
                       <Images className="w-3.5 h-3.5 text-[#FF5A1F]" aria-hidden="true" />
                       <span>1 / {slides.length} Slides</span>
                     </span>
                   )}
 
                   {!hasImageError ? (
-                    <>
-                      <img
-                        src={project.coverImage}
-                        alt={`${project.title} preview`}
-                        referrerPolicy="no-referrer"
-                        onError={() =>
+                    project.showcaseVariant === 'browser' ? (
+                      <BrowserShowcaseFrame
+                        imageSrc={project.coverImage}
+                        imageAlt={`${project.title} preview`}
+                        urlLabel={project.browserUrl}
+                        cropScrollbarEdge={project.browserCropScrollbar}
+                        viewportBgClass={project.browserViewportBgClass}
+                        onImageError={() =>
                           setFailedImages((prev) => ({
                             ...prev,
                             [project.id]: true,
                           }))
                         }
-                        className={`w-full h-full transition-transform duration-[400ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.035] ${
-                          project.imageFitClass ?? 'object-cover'
-                        } ${project.imageCropClass ?? ''}`}
                       />
-                      {project.maskCornerWatermark && (
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute top-0 right-0 w-60 h-20 bg-[radial-gradient(ellipse_at_top_right,#0d1421_0%,#0b111c_62%,transparent_90%)]"
+                    ) : project.showcaseVariant === 'dual-phone' &&
+                      slides.length >= 2 ? (
+                      <DualPhoneShowcaseFrame
+                        darkImageSrc={slides[0]}
+                        lightImageSrc={slides[1]}
+                        altTitle={project.title}
+                        onImageError={() =>
+                          setFailedImages((prev) => ({
+                            ...prev,
+                            [project.id]: true,
+                          }))
+                        }
+                      />
+                    ) : (
+                      <>
+                        <img
+                          src={project.coverImage}
+                          alt={`${project.title} preview`}
+                          referrerPolicy="no-referrer"
+                          onError={() =>
+                            setFailedImages((prev) => ({
+                              ...prev,
+                              [project.id]: true,
+                            }))
+                          }
+                          className={`w-full h-full transition-transform duration-[400ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.035] ${
+                            project.imageFitClass ?? 'object-cover'
+                          } ${project.imageCropClass ?? ''}`}
                         />
-                      )}
-                    </>
+                        {project.maskCornerWatermark && (
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute top-0 right-0 w-60 h-20 bg-[radial-gradient(ellipse_at_top_right,#0d1421_0%,#0b111c_62%,transparent_90%)]"
+                          />
+                        )}
+                      </>
+                    )
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#0D0D0D]">
                       <Layers
