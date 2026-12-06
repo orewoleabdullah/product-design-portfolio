@@ -1,68 +1,48 @@
 import React, { useState } from 'react';
 import {
+  ArrowRight,
   ArrowUpRight,
-  ChevronDown,
-  ChevronUp,
   Eye,
   Github,
+  Images,
   Layers,
   Play,
 } from 'lucide-react';
-import {
-  AnimatePresence,
-  LayoutGroup,
-  motion,
-  useReducedMotion,
-} from 'motion/react';
-import {
-  MORE_EXPLORATIONS,
-  PROJECTS,
-  type ProjectCategory,
-  type ProjectItem,
-} from '../data/portfolio';
+import { motion, useReducedMotion } from 'motion/react';
+import { PROJECTS, type ProjectItem } from '../data/projects';
 import {
   formatProjectMetadata,
-  getVisibleProjects,
+  getFlagshipProjects,
+  getProjectImages,
 } from '../utils/portfolioLogic';
 import {
   EXPO_EASE,
+  MagneticWrapper,
   ScrubbedDivider,
   SectionHeadingReveal,
-  SPRING_UI,
   VIEWPORT_ONCE,
 } from './MotionPrimitives';
+import { MORE_EXPLORATIONS } from '../data/portfolio';
 import { ProjectModal } from './ProjectModal';
 
-const CATEGORIES: ProjectCategory[] = [
-  'All',
-  'Web & Full-Stack',
-  'Android',
-  'Product Design & UI/UX',
-];
+interface ProjectsSectionProps {
+  onOpenArchive: () => void;
+}
 
-export function ProjectsSection() {
-  const [activeCategory, setActiveCategory] = useState<ProjectCategory>('All');
-  const [showAllProjects, setShowAllProjects] = useState(false);
-  const [hasFiltered, setHasFiltered] = useState(false);
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+export function ProjectsSection({ onOpenArchive }: ProjectsSectionProps) {
+  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
+    null
+  );
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const shouldReduceMotion = useReducedMotion();
 
-  const visibleProjects = getVisibleProjects(
-    PROJECTS,
-    activeCategory,
-    showAllProjects
-  );
-  const showToggle = activeCategory === 'All' && PROJECTS.length > 4;
+  const flagshipProjects = getFlagshipProjects(PROJECTS);
 
-  const handleCategoryChange = (category: ProjectCategory) => {
-    setHasFiltered(true);
-    setActiveCategory(category);
-  };
-
-  const handleToggleAll = () => {
-    setHasFiltered(true);
-    setShowAllProjects((prev) => !prev);
+  const handleOpenArchiveClick = (
+    event: React.MouseEvent<HTMLAnchorElement>
+  ) => {
+    event.preventDefault();
+    onOpenArchive();
   };
 
   return (
@@ -70,163 +50,119 @@ export function ProjectsSection() {
       <ScrubbedDivider className="absolute top-0 inset-x-0" />
 
       <div className="mx-auto max-w-7xl px-5 sm:px-8 md:px-12 lg:px-20">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 sm:mb-12">
+        <div className="mb-10 sm:mb-12">
           <SectionHeadingReveal
-            kicker="FEATURED WORK"
+            kicker="SELECTED WORK"
             whiteText="What's shipped"
             mutedText="and prototyped."
-            copy="Selected products across web engineering, native Android, full-stack systems, and UI/UX design."
-            className="max-w-lg"
+            copy="Four flagship builds across web engineering, native Android, full-stack systems, and product design."
+            className="max-w-xl"
           />
-
-          {/* Interactive category filter segmented control */}
-          <LayoutGroup id="project-categories">
-            <div
-              role="group"
-              aria-label="Filter projects by category"
-              className="inline-flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-1 p-1.5 rounded-2xl sm:rounded-full glass-pill self-start lg:self-auto shrink-0"
-            >
-              {CATEGORIES.map((category) => {
-                const isSelected = activeCategory === category;
-                return (
-                  <button
-                    key={category}
-                    type="button"
-                    onClick={() => handleCategoryChange(category)}
-                    aria-pressed={isSelected}
-                    className={`relative inline-flex items-center justify-center min-h-[44px] sm:min-h-[38px] px-3.5 py-2 sm:py-1.5 rounded-full text-xs sm:text-[13px] font-medium transition-colors duration-150 ease-out whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] ${
-                      isSelected
-                        ? 'text-white'
-                        : 'text-[#A3A3A3] hover:text-white'
-                    }`}
-                  >
-                    {isSelected && (
-                      <motion.span
-                        layoutId="projectCategoryPill"
-                        transition={SPRING_UI}
-                        aria-hidden="true"
-                        className="absolute inset-0 rounded-full bg-[#FF5A1F]"
-                      />
-                    )}
-                    <span className="relative z-10">{category}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </LayoutGroup>
         </div>
 
-        {/* Tiered Project Cards Grid (4 Flagship by Default, Expandable to 6) */}
+        {/* Streamlined 2x2 Flagship Grid */}
         <div
           data-testid="projects-grid"
           style={{ perspective: '1000px' }}
           className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 md:gap-8"
         >
-          <AnimatePresence initial={false}>
-            {visibleProjects.map((project, index) => {
-              const hasImageError = Boolean(failedImages[project.id]);
-              const isVideoWalkthrough = project.primaryLabel
-                .toLowerCase()
-                .includes('video');
+          {flagshipProjects.map((project, index) => {
+            const hasImageError = Boolean(failedImages[project.id]);
+            const isVideoWalkthrough = Boolean(
+              project.primaryLabel?.toLowerCase().includes('video')
+            );
+            const slides = getProjectImages(project);
 
-              return (
-                <motion.article
-                  key={project.id}
-                  data-cursor-hover
-                  data-testid={`project-card-${project.id}`}
-                  style={{ transformPerspective: 1000 }}
-                  initial={
-                    shouldReduceMotion
-                      ? false
-                      : { opacity: 0, y: 36, scale: 0.96, rotateX: 4 }
-                  }
-                  animate={
-                    hasFiltered
-                      ? { opacity: 1, y: 0, scale: 1, rotateX: 0 }
-                      : undefined
-                  }
-                  whileInView={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
-                  viewport={VIEWPORT_ONCE}
-                  exit={
-                    shouldReduceMotion
-                      ? { opacity: 0 }
-                      : {
-                          opacity: 0,
-                          y: 12,
-                          transition: { duration: 0.18, ease: EXPO_EASE },
-                        }
-                  }
-                  transition={{
-                    duration: 0.6,
-                    delay: hasFiltered
-                      ? Math.min(index, 3) * 0.06
-                      : Math.min(index, 3) * 0.11,
-                    ease: EXPO_EASE,
-                  }}
-                  whileHover={shouldReduceMotion ? undefined : { y: -3 }}
-                  className="project-card group flex w-full flex-col overflow-hidden rounded-[20px] border border-white/[0.1] bg-[#0D0D0D] hover:border-[rgba(255,90,31,0.35)] hover:shadow-[0_14px_34px_rgba(0,0,0,0.45)]"
+            return (
+              <motion.article
+                key={project.id}
+                data-cursor-hover
+                data-testid={`project-card-${project.id}`}
+                style={{ transformPerspective: 1000 }}
+                initial={
+                  shouldReduceMotion
+                    ? false
+                    : { opacity: 0, y: 36, scale: 0.96, rotateX: 4 }
+                }
+                whileInView={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
+                viewport={VIEWPORT_ONCE}
+                transition={{
+                  duration: 0.6,
+                  delay: Math.min(index, 3) * 0.11,
+                  ease: EXPO_EASE,
+                }}
+                whileHover={shouldReduceMotion ? undefined : { y: -3 }}
+                className="project-card group flex w-full flex-col overflow-hidden rounded-[20px] border border-white/[0.1] bg-[#0D0D0D] hover:border-[rgba(255,90,31,0.35)] hover:shadow-[0_14px_34px_rgba(0,0,0,0.45)]"
+              >
+                {/* Showcase Visual */}
+                <button
+                  type="button"
+                  onClick={() => setSelectedProject(project)}
+                  aria-label={`Inspect ${project.title} project details`}
+                  className="relative block aspect-[4/3] w-full cursor-pointer overflow-hidden border-b border-white/[0.1] bg-[#080808] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF5A1F]"
                 >
-                  {/* Showcase Visual */}
-                  <button
-                    type="button"
-                    onClick={() => setSelectedProject(project)}
-                    aria-label={`Inspect ${project.title} project details`}
-                    className="relative block aspect-[4/3] w-full cursor-pointer overflow-hidden border-b border-white/[0.1] bg-[#080808] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF5A1F]"
-                  >
-                    {!hasImageError ? (
-                      <>
-                        <img
-                          src={project.imageUrl}
-                          alt={`${project.title} preview`}
-                          referrerPolicy="no-referrer"
-                          onError={() =>
-                            setFailedImages((prev) => ({
-                              ...prev,
-                              [project.id]: true,
-                            }))
-                          }
-                          className={`w-full h-full transition-transform duration-[400ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.035] ${
-                            project.imageFitClass ?? 'object-cover'
-                          } ${project.imageCropClass ?? ''}`}
-                        />
-                        {project.maskCornerWatermark && (
-                          <div
-                            aria-hidden="true"
-                            className="pointer-events-none absolute top-0 right-0 w-60 h-20 bg-[radial-gradient(ellipse_at_top_right,#0d1421_0%,#0b111c_62%,transparent_90%)]"
-                          />
-                        )}
-                      </>
-                    ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#0D0D0D]">
-                        <Layers
-                          className="w-8 h-8 text-[#FF5A1F] mb-2"
+                  {slides.length > 1 && (
+                    <span className="pointer-events-none absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/[0.16] bg-[#080808]/85 backdrop-blur-md px-2.5 py-1 font-mono text-[11px] font-medium text-white">
+                      <Images className="w-3.5 h-3.5 text-[#FF5A1F]" aria-hidden="true" />
+                      <span>1 / {slides.length} Slides</span>
+                    </span>
+                  )}
+
+                  {!hasImageError ? (
+                    <>
+                      <img
+                        src={project.coverImage}
+                        alt={`${project.title} preview`}
+                        referrerPolicy="no-referrer"
+                        onError={() =>
+                          setFailedImages((prev) => ({
+                            ...prev,
+                            [project.id]: true,
+                          }))
+                        }
+                        className={`w-full h-full transition-transform duration-[400ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.035] ${
+                          project.imageFitClass ?? 'object-cover'
+                        } ${project.imageCropClass ?? ''}`}
+                      />
+                      {project.maskCornerWatermark && (
+                        <div
                           aria-hidden="true"
+                          className="pointer-events-none absolute top-0 right-0 w-60 h-20 bg-[radial-gradient(ellipse_at_top_right,#0d1421_0%,#0b111c_62%,transparent_90%)]"
                         />
-                        <span className="font-display font-bold text-white">
-                          {project.title}
-                        </span>
-                        <span className="text-xs text-[#A3A3A3] mt-1">
-                          {project.deliverable}
-                        </span>
-                      </div>
-                    )}
-                  </button>
-
-                  {/* Card Body */}
-                  <div className="flex flex-1 flex-col justify-between p-6 sm:p-7 md:p-8">
-                    <div>
-                      <p className="project-metadata">
-                        {formatProjectMetadata(project)}
-                      </p>
-
-                      <h3 className="mt-2 font-display text-xl font-bold text-white">
+                      )}
+                    </>
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#0D0D0D]">
+                      <Layers
+                        className="w-8 h-8 text-[#FF5A1F] mb-2"
+                        aria-hidden="true"
+                      />
+                      <span className="font-display font-bold text-white">
                         {project.title}
-                      </h3>
+                      </span>
+                      <span className="text-xs text-[#A3A3A3] mt-1">
+                        {project.deliverable ?? project.category}
+                      </span>
+                    </div>
+                  )}
+                </button>
 
-                      <p className="mt-2 text-sm leading-relaxed text-white/90">
-                        {project.tagline}
-                      </p>
+                {/* Card Body */}
+                <div className="flex flex-1 flex-col justify-between p-6 sm:p-7 md:p-8">
+                  <div>
+                    <p className="project-metadata">
+                      {formatProjectMetadata(project)}
+                    </p>
 
+                    <h3 className="mt-2 font-display text-xl font-bold text-white">
+                      {project.title}
+                    </h3>
+
+                    <p className="mt-2 text-sm leading-relaxed text-white/90">
+                      {project.summary}
+                    </p>
+
+                    {project.highlights && project.highlights.length > 0 && (
                       <ul className="mt-5 space-y-2 text-xs leading-relaxed text-[#A3A3A3] sm:text-[13px]">
                         {project.highlights.map((item, idx) => (
                           <li key={idx} className="flex items-start gap-2">
@@ -238,23 +174,25 @@ export function ProjectsSection() {
                           </li>
                         ))}
                       </ul>
+                    )}
+                  </div>
+
+                  <div>
+                    {/* Tools / Stack Strip */}
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {project.tools.map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded-lg border border-white/[0.08] bg-white/[0.02] px-2.5 py-1 text-[11px] font-mono text-[#A3A3A3] whitespace-nowrap"
+                        >
+                          {tech}
+                        </span>
+                      ))}
                     </div>
 
-                    <div>
-                      {/* Stack strip */}
-                      <div className="mt-5 flex flex-wrap gap-2">
-                        {project.stack.map((tech) => (
-                          <span
-                            key={tech}
-                            className="rounded-lg border border-white/[0.08] bg-white/[0.02] px-2.5 py-1 text-[11px] font-mono text-[#A3A3A3] whitespace-nowrap"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-
-                      {/* Actions */}
-                      <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-white/[0.1] pt-5">
+                    {/* Actions */}
+                    <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-white/[0.1] pt-5">
+                      {project.primaryUrl && project.primaryLabel && (
                         <a
                           href={project.primaryUrl}
                           target="_blank"
@@ -270,75 +208,69 @@ export function ProjectsSection() {
                             aria-hidden="true"
                           />
                         </a>
+                      )}
 
-                        {project.secondaryUrl &&
-                          project.secondaryUrl !== project.primaryUrl &&
-                          project.secondaryLabel && (
-                            <a
-                              href={project.secondaryUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="project-action-secondary"
-                            >
-                              <Github className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                              <span>{project.secondaryLabel}</span>
-                            </a>
-                          )}
+                      {project.secondaryUrl &&
+                        project.secondaryUrl !== project.primaryUrl &&
+                        project.secondaryLabel && (
+                          <a
+                            href={project.secondaryUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="project-action-secondary"
+                          >
+                            <Github className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            <span>{project.secondaryLabel}</span>
+                          </a>
+                        )}
 
-                        {project.figmaUrl &&
-                          project.figmaUrl !== project.primaryUrl && (
-                            <a
-                              href={project.figmaUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="project-action-secondary"
-                            >
-                              <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                              <span>Figma File</span>
-                            </a>
-                          )}
+                      {project.figmaUrl &&
+                        project.figmaUrl !== project.primaryUrl && (
+                          <a
+                            href={project.figmaUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="project-action-secondary"
+                          >
+                            <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span>Figma File</span>
+                          </a>
+                        )}
 
-                        <button
-                          type="button"
-                          onClick={() => setSelectedProject(project)}
-                          aria-label={`Preview ${project.title} details`}
-                          className="project-action-secondary cursor-pointer"
-                        >
-                          <Eye className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                          <span>Details</span>
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedProject(project)}
+                        aria-label={`Preview ${project.title} details`}
+                        className="project-action-secondary cursor-pointer"
+                      >
+                        <Eye className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>Details</span>
+                      </button>
                     </div>
                   </div>
-                </motion.article>
-              );
-            })}
-          </AnimatePresence>
+                </div>
+              </motion.article>
+            );
+          })}
         </div>
 
-        {/* Centered Interactive "View All Projects (6)" / "Show Less" Toggle Button */}
-        {showToggle && (
-          <div className="mt-10 flex justify-center">
-            <button
-              type="button"
-              data-testid="toggle-all-projects"
-              aria-expanded={showAllProjects}
-              onClick={handleToggleAll}
-              className="inline-flex items-center gap-2 min-h-[44px] px-6 py-3 rounded-full border border-white/[0.14] bg-[#0D0D0D] hover:border-[#FF5A1F]/70 hover:text-white text-sm font-semibold text-white/90 transition-colors duration-150 ease-out whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
+        {/* Dedicated Archive CTA Button */}
+        <div className="mt-10 sm:mt-12 flex justify-center">
+          <MagneticWrapper>
+            <a
+              href="/projects"
+              data-testid="explore-full-gallery-cta"
+              onClick={handleOpenArchiveClick}
+              className="group inline-flex items-center justify-center gap-2.5 min-h-[48px] px-7 py-3.5 rounded-full border border-[rgba(255,255,255,0.16)] bg-[#0D0D0D] hover:bg-[#FF5A1F] hover:border-[#FF5A1F] text-sm sm:text-[15px] font-semibold text-white transition-colors duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
             >
-              <span>
-                {showAllProjects
-                  ? 'Show Less'
-                  : `View All Projects (${PROJECTS.length})`}
-              </span>
-              {showAllProjects ? (
-                <ChevronUp className="w-4 h-4 text-[#FF5A1F]" aria-hidden="true" />
-              ) : (
-                <ChevronDown className="w-4 h-4 text-[#FF5A1F]" aria-hidden="true" />
-              )}
-            </button>
-          </div>
-        )}
+              <span>Explore Full Project Gallery</span>
+              <ArrowRight
+                className="w-4 h-4 text-[#FF5A1F] group-hover:text-white group-hover:translate-x-1 transition-all duration-200"
+                aria-hidden="true"
+              />
+            </a>
+          </MagneticWrapper>
+        </div>
 
         {/* Secondary Compact Grid ("More Explorations") */}
         <div className="mt-16 sm:mt-20 md:mt-24">

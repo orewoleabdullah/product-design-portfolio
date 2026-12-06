@@ -32,6 +32,7 @@ import {
   useResponsiveSlideOffset,
   VIEWPORT_ONCE,
 } from './MotionPrimitives';
+import { WhatsAppIcon } from './SocialIcons';
 
 interface ConnectSectionProps {
   nameInputRef: React.RefObject<HTMLInputElement | null>;
@@ -294,6 +295,18 @@ export function ConnectSection({ nameInputRef }: ConnectSectionProps) {
                   >
                     <Instagram className="w-3.5 h-3.5 text-[#FF5A1F]" aria-hidden="true" />
                     <span>Instagram</span>
+                  </a>
+                  <a
+                    href={PERSONAL_INFO.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Chat with Abdullah on WhatsApp"
+                    title="WhatsApp"
+                    data-testid="connect-whatsapp-link"
+                    className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl border border-white/[0.12] bg-white/[0.02] hover:border-[#FF5A1F]/60 text-xs font-medium text-white transition-colors duration-150 ease-out whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
+                  >
+                    <WhatsAppIcon className="w-3.5 h-3.5 text-[#FF5A1F]" />
+                    <span>WhatsApp</span>
                   </a>
                 </div>
               </div>

@@ -3,14 +3,16 @@ import { Github, Globe, Instagram, Linkedin, Mail } from 'lucide-react';
 import { motion, useInView, useReducedMotion } from 'motion/react';
 import { NAV_LINKS, PERSONAL_INFO, PROJECTS } from '../data/portfolio';
 import { EXPO_EASE, ScrubbedDivider } from './MotionPrimitives';
+import { WhatsAppIcon } from './SocialIcons';
 
 const WORDMARK_LETTERS = ['a', 'b', 'd', 'u', 'l', 'l', 'a', 'h'] as const;
 
 interface FooterSectionProps {
   onNavigate?: (sectionId: string) => void;
+  onOpenArchive?: () => void;
 }
 
-export function FooterSection({ onNavigate }: FooterSectionProps) {
+export function FooterSection({ onNavigate, onOpenArchive }: FooterSectionProps) {
   const [activeTapIndex, setActiveTapIndex] = useState<number | null>(null);
   const wordmarkRef = useRef<HTMLDivElement | null>(null);
   const shouldReduceMotion = useReducedMotion();
@@ -111,15 +113,29 @@ export function FooterSection({ onNavigate }: FooterSectionProps) {
                 {flagshipProjects.map((project) => (
                   <li key={project.id}>
                     <a
-                      href={project.primaryUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      href={project.primaryUrl ?? '/projects'}
+                      target={project.primaryUrl ? '_blank' : undefined}
+                      rel={project.primaryUrl ? 'noopener noreferrer' : undefined}
                       className="hover:text-white transition-colors duration-150 ease-out whitespace-nowrap"
                     >
                       {project.title.split(' — ')[0]}
                     </a>
                   </li>
                 ))}
+                {onOpenArchive && (
+                  <li>
+                    <a
+                      href="/projects"
+                      onClick={(event) => {
+                        event.preventDefault();
+                        onOpenArchive();
+                      }}
+                      className="text-[#FF5A1F] hover:text-white transition-colors duration-150 ease-out whitespace-nowrap"
+                    >
+                      Full Gallery →
+                    </a>
+                  </li>
+                )}
               </ul>
             </div>
 
@@ -166,6 +182,17 @@ export function FooterSection({ onNavigate }: FooterSectionProps) {
                     className="hover:text-white transition-colors duration-150 ease-out whitespace-nowrap"
                   >
                     Instagram
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={PERSONAL_INFO.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Chat with Abdullah on WhatsApp"
+                    className="hover:text-white transition-colors duration-150 ease-out whitespace-nowrap"
+                  >
+                    WhatsApp
                   </a>
                 </li>
                 <li>
@@ -269,14 +296,27 @@ export function FooterSection({ onNavigate }: FooterSectionProps) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram"
-              className="inline-flex items-center justify-center w-11 h-11 text-[#A3A3A3] hover:text-white transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] rounded-xl"
+              title="Instagram"
+              className="inline-flex items-center justify-center w-11 h-11 text-[#A3A3A3] hover:text-white border border-transparent hover:border-[#FF5A1F]/40 transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] rounded-xl"
             >
               <Instagram className="w-4 h-4" aria-hidden="true" />
             </a>
             <a
+              href={PERSONAL_INFO.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Chat with Abdullah on WhatsApp"
+              title="WhatsApp"
+              data-testid="footer-whatsapp-link"
+              className="inline-flex items-center justify-center w-11 h-11 text-[#A3A3A3] hover:text-white border border-transparent hover:border-[#FF5A1F]/40 transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] rounded-xl"
+            >
+              <WhatsAppIcon className="w-4 h-4" />
+            </a>
+            <a
               href={`mailto:${PERSONAL_INFO.email}`}
               aria-label="Email"
-              className="inline-flex items-center justify-center w-11 h-11 text-[#A3A3A3] hover:text-white transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] rounded-xl"
+              title="Email"
+              className="inline-flex items-center justify-center w-11 h-11 text-[#A3A3A3] hover:text-white border border-transparent hover:border-[#FF5A1F]/40 transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] rounded-xl"
             >
               <Mail className="w-4 h-4" aria-hidden="true" />
             </a>

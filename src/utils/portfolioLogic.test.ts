@@ -6,6 +6,7 @@ import {
   MARQUEE_BOTTOM_ROW_NAMES,
   MARQUEE_TOP_ROW_NAMES,
   MORE_EXPLORATIONS,
+  PERSONAL_INFO,
   PROJECTS,
   SKILL_GROUPS,
 } from '../data/portfolio';
@@ -16,36 +17,60 @@ import {
   computeOrbitPosition,
   filterProjects,
   formatProjectMetadata,
+  formatSlideCounter,
+  getFlagshipProjects,
+  getProjectImages,
   getVisibleProjects,
   validateContactForm,
 } from './portfolioLogic';
 import { buildPhysicsShapeDescriptors } from './physicsShapes';
 
-test('filterProjects returns all 6 projects when category is All', () => {
-  const result = filterProjects(PROJECTS, 'All');
-  assert.equal(result.length, 6);
-  assert.equal(result[0].id, 'gradepoint');
+test('filterProjects supports All and all 4 archive categories', () => {
+  const all = filterProjects(PROJECTS, 'All');
+  assert.equal(all.length, 9);
+  assert.equal(all[0].id, 'gradepoint');
+
+  assert.deepEqual(
+    filterProjects(PROJECTS, 'Web & Full-Stack').map((p) => p.id),
+    ['gradepoint', 'campuspath', 'kopo', 'konect']
+  );
+
+  assert.deepEqual(
+    filterProjects(PROJECTS, 'Mobile Apps').map((p) => p.id),
+    ['dhikr-counter']
+  );
+
+  assert.deepEqual(
+    filterProjects(PROJECTS, 'UI/UX Design').map((p) => p.id),
+    ['shopee', 'smart-trackboard', 'ile']
+  );
+
+  const graphics = filterProjects(PROJECTS, 'Graphic & Brand Design');
+  assert.deepEqual(
+    graphics.map((p) => p.id),
+    ['orion-brand-identity']
+  );
+  assert.equal(graphics[0].images.length, 4);
 });
 
-test('getVisibleProjects shows 4 flagship projects by default and 6 when expanded', () => {
-  const collapsed = getVisibleProjects(PROJECTS, 'All', false);
+test('getFlagshipProjects returns strictly the 4 homepage flagship projects', () => {
+  const flagship = getFlagshipProjects(PROJECTS);
   assert.deepEqual(
-    collapsed.map((p) => p.id),
+    flagship.map((p) => p.id),
     ['gradepoint', 'dhikr-counter', 'campuspath', 'kopo']
   );
 
-  const expanded = getVisibleProjects(PROJECTS, 'All', true);
-  assert.equal(expanded.length, 6);
-  assert.deepEqual(
-    expanded.map((p) => p.id),
-    ['gradepoint', 'dhikr-counter', 'campuspath', 'kopo', 'shopee', 'smart-trackboard']
-  );
+  const visible = getVisibleProjects(PROJECTS, 'All', false);
+  assert.equal(visible.length, 4);
+});
 
-  const android = getVisibleProjects(PROJECTS, 'Android', false);
-  assert.deepEqual(
-    android.map((p) => p.id),
-    ['dhikr-counter']
-  );
+test('getProjectImages and formatSlideCounter handle multi-slide and single-slide entries', () => {
+  const orion = PROJECTS.find((p) => p.id === 'orion-brand-identity');
+  assert.ok(orion);
+  assert.equal(getProjectImages(orion).length, 4);
+  assert.equal(formatSlideCounter(0, 4), '01 / 04');
+  assert.equal(formatSlideCounter(2, 4), '03 / 04');
+  assert.equal(formatSlideCounter(9, 4), '04 / 04');
 });
 
 test('MORE_EXPLORATIONS includes 3 balanced cards (AI/ML, Mobile Applications, Full-Stack Systems) and excludes removed items', () => {
@@ -274,5 +299,10 @@ test('computeTimelineDotThreshold returns monotonically increasing normalized th
   const third = computeTimelineDotThreshold(2, 3);
   assert.ok(first > 0 && first < second && second < third && third < 1);
   assert.equal(computeTimelineDotThreshold(0, 1), 0.12);
+});
+
+test('PERSONAL_INFO exposes valid WhatsApp direct chat link', () => {
+  assert.equal(PERSONAL_INFO.whatsappUrl, 'https://wa.link/e1yayv');
+  assert.equal(PERSONAL_INFO.whatsappLabel, 'WhatsApp');
 });
 

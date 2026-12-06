@@ -1,8 +1,5 @@
-import type {
-  ProjectCategory,
-  ProjectItem,
-  SkillGroup,
-} from '../data/portfolio';
+import type { SkillGroup } from '../data/portfolio';
+import type { ProjectCategory, ProjectItem } from '../data/projects';
 
 export interface ContactFormValues {
   name: string;
@@ -49,6 +46,10 @@ export function filterProjects(
   return projects.filter((project) => project.category === category);
 }
 
+export function getFlagshipProjects(projects: ProjectItem[]): ProjectItem[] {
+  return projects.filter((project) => project.featured).slice(0, 4);
+}
+
 export function getVisibleProjects(
   projects: ProjectItem[],
   category: ProjectCategory,
@@ -58,15 +59,30 @@ export function getVisibleProjects(
   if (category !== 'All' || showAll) {
     return filtered;
   }
-  const featured = filtered.filter((project) => project.featured);
-  return featured.slice(0, 4);
+  return getFlagshipProjects(filtered);
+}
+
+export function getProjectImages(project: ProjectItem): string[] {
+  if (Array.isArray(project.images) && project.images.length > 0) {
+    return project.images;
+  }
+  return [project.coverImage];
+}
+
+export function formatSlideCounter(currentIndex: number, total: number): string {
+  const safeTotal = Math.max(1, total);
+  const safeIndex = Math.max(0, Math.min(safeTotal - 1, currentIndex));
+  return `${String(safeIndex + 1).padStart(2, '0')} / ${String(safeTotal).padStart(2, '0')}`;
 }
 
 export function formatProjectMetadata(project: ProjectItem): string {
   if (project.metadataLine) {
     return project.metadataLine;
   }
-  return `${project.category} · ${project.date} · ${project.deliverable}`;
+  const parts = [project.category, project.date, project.deliverable].filter(
+    (part): part is string => Boolean(part && part.trim().length > 0)
+  );
+  return parts.join(' · ');
 }
 
 export function validateContactForm(values: ContactFormValues): ValidationResult {

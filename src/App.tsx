@@ -12,15 +12,48 @@ import { ScrollProgressBar } from './components/MotionPrimitives';
 import { Navbar } from './components/Navbar';
 import { PhysicsPlaygroundSection } from './components/PhysicsPlaygroundSection';
 import { ProcessSection } from './components/ProcessSection';
+import { ProjectsArchivePage } from './components/ProjectsArchivePage';
 import { ProjectsSection } from './components/ProjectsSection';
 import { SkillsSection } from './components/SkillsSection';
 import { ToolTicker } from './components/ToolTicker';
 import { NAV_LINKS } from './data/portfolio';
 
+type AppRoute = '/' | '/projects';
+
+function resolveRoute(pathname: string): AppRoute {
+  return pathname.startsWith('/projects') ? '/projects' : '/';
+}
+
 export default function App() {
+  const [route, setRoute] = useState<AppRoute>(() =>
+    typeof window !== 'undefined' ? resolveRoute(window.location.pathname) : '/'
+  );
   const [activeSection, setActiveSection] = useState<string>('home');
   const nameInputRef = useRef<HTMLInputElement | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
+  const pendingSectionRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handlePopState = () => {
+      setRoute(resolveRoute(window.location.pathname));
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(0, { immediate: true });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.title =
+      route === '/projects'
+        ? 'Project Gallery & Archive — Abdullah Orewole | OrionDev'
+        : 'Abdullah Orewole — Product Designer & Frontend Developer';
+  }, [route]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -51,7 +84,47 @@ export default function App() {
     };
   }, []);
 
+  const scrollToSection = useCallback((sectionId: string) => {
+    if (sectionId === 'contact-form') {
+      setActiveSection('connect');
+    } else if (sectionId === 'about') {
+      setActiveSection('home');
+    } else {
+      setActiveSection(sectionId);
+    }
+
+    const targetEl = document.getElementById(sectionId);
+    if (!targetEl) return;
+
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(targetEl, {
+        offset: -72,
+        duration: 1.1,
+      });
+    } else {
+      targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
+
   useEffect(() => {
+    if (route !== '/') return;
+
+    if (pendingSectionRef.current) {
+      const targetId = pendingSectionRef.current;
+      pendingSectionRef.current = null;
+      const timer = window.setTimeout(() => {
+        scrollToSection(targetId);
+        if (targetId === 'contact-form') {
+          window.setTimeout(() => nameInputRef.current?.focus(), 420);
+        }
+      }, 60);
+      return () => window.clearTimeout(timer);
+    }
+  }, [route, scrollToSection]);
+
+  useEffect(() => {
+    if (route !== '/') return;
+
     const sectionIds = [
       ...NAV_LINKS.map((link) => link.id),
       'about',
@@ -87,29 +160,44 @@ export default function App() {
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [route]);
 
-  const scrollToSection = useCallback((sectionId: string) => {
-    if (sectionId === 'contact-form') {
-      setActiveSection('connect');
-    } else if (sectionId === 'about') {
-      setActiveSection('home');
-    } else {
-      setActiveSection(sectionId);
-    }
-
-    const targetEl = document.getElementById(sectionId);
-    if (!targetEl) return;
-
+  const scrollToTopImmediate = useCallback(() => {
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(targetEl, {
-        offset: -72,
-        duration: 1.1,
-      });
-    } else {
-      targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      lenisRef.current.scrollTo(0, { immediate: true });
+    } else if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
   }, []);
+
+  const handleOpenArchive = useCallback(() => {
+    if (typeof window !== 'undefined' && window.location.pathname !== '/projects') {
+      window.history.pushState({}, '', '/projects');
+    }
+    setRoute('/projects');
+    scrollToTopImmediate();
+  }, [scrollToTopImmediate]);
+
+  const handleBackHome = useCallback(
+    (sectionId?: string) => {
+      if (sectionId) {
+        pendingSectionRef.current = sectionId;
+      }
+      if (typeof window !== 'undefined' && window.location.pathname !== '/') {
+        window.history.pushState({}, '', '/');
+      }
+      setRoute('/');
+      if (!sectionId) {
+        setActiveSection('home');
+        scrollToTopImmediate();
+      }
+    },
+    [scrollToTopImmediate]
+  );
+
+  const handleHireMeFromArchive = useCallback(() => {
+    handleBackHome('contact-form');
+  }, [handleBackHome]);
 
   const handleGoToStory = useCallback(() => {
     scrollToSection('about');
@@ -124,26 +212,37 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-dvh flex flex-col bg-[#080808] overflow-x-clip">
-        <ScrollProgressBar />
-        <CustomCursor />
-        <Navbar activeSection={activeSection} onNavigate={scrollToSection} />
+      <ScrollProgressBar />
+      <CustomCursor />
 
-        <main className="flex-1">
-          <HeroSection onGetToKnowMe={handleGoToStory} />
-          <AboutSection />
-          <SkillsSection />
-          <ToolTicker />
-          <ProjectsSection />
-          <CursorDrawTrack />
-          <ProcessSection />
-          <ExperienceSection />
-          <ConnectSection nameInputRef={nameInputRef} />
-          <PhysicsPlaygroundSection onSayHi={handleFocusContactForm} />
-        </main>
+      {route === '/projects' ? (
+        <ProjectsArchivePage
+          onBackHome={handleBackHome}
+          onHireMe={handleHireMeFromArchive}
+        />
+      ) : (
+        <div className="min-h-dvh flex flex-col bg-[#080808] overflow-x-clip">
+          <Navbar activeSection={activeSection} onNavigate={scrollToSection} />
 
-        <FooterSection onNavigate={scrollToSection} />
-      </div>
+          <main className="flex-1">
+            <HeroSection onGetToKnowMe={handleGoToStory} />
+            <AboutSection />
+            <SkillsSection />
+            <ToolTicker />
+            <ProjectsSection onOpenArchive={handleOpenArchive} />
+            <CursorDrawTrack />
+            <ProcessSection />
+            <ExperienceSection />
+            <ConnectSection nameInputRef={nameInputRef} />
+            <PhysicsPlaygroundSection onSayHi={handleFocusContactForm} />
+          </main>
+
+          <FooterSection
+            onNavigate={scrollToSection}
+            onOpenArchive={handleOpenArchive}
+          />
+        </div>
+      )}
     </MotionConfig>
   );
 }

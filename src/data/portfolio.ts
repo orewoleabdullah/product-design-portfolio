@@ -1,31 +1,9 @@
-export type ProjectCategory =
-  | 'All'
-  | 'Web & Full-Stack'
-  | 'Android'
-  | 'Product Design & UI/UX';
-
-export interface ProjectItem {
-  id: string;
-  title: string;
-  date: string;
-  category: Exclude<ProjectCategory, 'All'>;
-  featured: boolean;
-  tagline: string;
-  highlights: string[];
-  stack: string[];
-  deliverable: string;
-  metadataLine: string;
-  primaryUrl: string;
-  primaryLabel: string;
-  secondaryUrl?: string;
-  secondaryLabel?: string;
-  figmaUrl?: string;
-  imageUrl: string;
-  imageFitClass?: string;
-  imageCropClass?: string;
-  maskCornerWatermark?: boolean;
-  designTokens: string;
-}
+export {
+  PROJECT_CATEGORIES,
+  PROJECTS,
+  type ProjectCategory,
+  type ProjectItem,
+} from './projects';
 
 export interface ExplorationItem {
   id: string;
@@ -91,6 +69,8 @@ export const PERSONAL_INFO = {
   aboutMeLabel: 'about.me/abdullah.orewole',
   instagramUrl: 'https://www.instagram.com/abdullahmaruf0/',
   instagramLabel: '@abdullahmaruf0',
+  whatsappUrl: 'https://wa.link/e1yayv',
+  whatsappLabel: 'WhatsApp',
   resumeUrl: '/assets/aistudio/Abdullah_Orewole_CV_f49e29d2.pdf',
   heroAvatarUrl: '/assets/aistudio/image_c725513c.png',
   badgePortraitUrl: '/assets/aistudio/image_c725513c.png',
@@ -211,152 +191,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
   },
 ];
 
-export const PROJECTS: ProjectItem[] = [
-  {
-    id: 'gradepoint',
-    title: 'GradePoint — GPA & CGPA Calculator',
-    date: '2026',
-    category: 'Web & Full-Stack',
-    featured: true,
-    tagline:
-      'Web-based GPA & CGPA calculator helping university students calculate, track, and understand their academic standing.',
-    highlights: [
-      'Zero-sign-up semester GPA and cumulative CGPA calculation built for university grading scales.',
-      'Responsive, fast interface designed for everyday student workflows on desktop and mobile.',
-      'Clear grade breakdowns and instant academic standing feedback deployed on Vercel.',
-    ],
-    stack: ['HTML5', 'CSS3', 'JavaScript', 'Vercel'],
-    deliverable: 'Web Application',
-    metadataLine: 'Live Project · Web Application',
-    primaryUrl: 'https://gradepoint-ten.vercel.app',
-    primaryLabel: 'Live Demo',
-    secondaryUrl: 'https://github.com/orewoleabdullah/gradepoint',
-    secondaryLabel: 'GitHub',
-    imageUrl: '/assets/aistudio/GPA_Calculator_Free_42ffb770.png',
-    imageFitClass: 'object-contain bg-[#0C1226]',
-    designTokens: 'HTML5 · CSS3 · JavaScript · Vercel',
-  },
-  {
-    id: 'dhikr-counter',
-    title: 'Dhikr Counter — Ad-Free Android App',
-    date: '2026',
-    category: 'Android',
-    featured: true,
-    tagline:
-      'Distraction-free, offline-first Android dhikr counter featuring custom targets, haptic feedback, undo last tap, presets, daily stats, and dark/light themes.',
-    highlights: [
-      'Offline-first Jetpack Compose experience with zero ads and distraction-free daily presets.',
-      'Tactile haptic feedback, custom cycle targets, undo-last-tap safety, and local daily tracking.',
-      'Polished Material 3 dark and light themes crafted with Kotlin.',
-    ],
-    stack: ['Kotlin', 'Jetpack Compose', 'Android'],
-    deliverable: 'Android App',
-    metadataLine: 'Mobile Development · Android',
-    primaryUrl: 'https://github.com/orewoleabdullah/Dhikr',
-    primaryLabel: 'GitHub Repository',
-    secondaryUrl: 'https://github.com/orewoleabdullah/Dhikr',
-    secondaryLabel: 'Source Code',
-    imageUrl: '/src/assets/images/project_dhikr_showcase_1796497884483.jpg',
-    designTokens: 'Kotlin · Jetpack Compose · Android · Offline-First',
-  },
-  {
-    id: 'campuspath',
-    title: 'CampusPath — CS50 Final Project',
-    date: '2026',
-    category: 'Web & Full-Stack',
-    featured: true,
-    tagline:
-      'Opportunity discovery platform enabling students to register, search, filter, and save verified academic and career opportunities with admin management.',
-    highlights: [
-      'Authenticated student accounts to search, filter, and bookmark verified academic & career listings.',
-      'Full-stack Flask and SQLite architecture with structured role-based admin moderation.',
-      'Built and shipped as my Harvard CS50 final project with full video walkthrough.',
-    ],
-    stack: ['Python', 'Flask', 'SQLite', 'HTML/CSS'],
-    deliverable: 'Full-Stack Web App',
-    metadataLine: 'Full-Stack · CS50 Final Project',
-    primaryUrl: 'https://youtu.be/692w0QzLad4?si=ZieVbSG0JNPHzGTw',
-    primaryLabel: 'Video Walkthrough',
-    secondaryUrl: 'https://github.com/orewoleabdullah/CampusPath',
-    secondaryLabel: 'GitHub',
-    imageUrl: '/src/assets/images/project_campuspath_showcase_1796497882721.jpg',
-    designTokens: 'Python · Flask · SQLite · HTML/CSS',
-  },
-  {
-    id: 'kopo',
-    title: 'Kopo — Student Finance Landing Page',
-    date: 'May 2026',
-    category: 'Product Design & UI/UX',
-    featured: true,
-    tagline:
-      "Responsive product landing page tailored to Nigerian students' financial challenges, translated from Figma into clean production HTML/CSS with waitlist CTA.",
-    highlights: [
-      'Designed an Ultramarine Blue visual system grounded in Nigerian university campus realities.',
-      'Translated high-fidelity Figma screens directly into clean, responsive HTML5 & CSS3.',
-      'Structured storytelling sections leading to a focused student waitlist conversion flow.',
-    ],
-    stack: ['Figma', 'HTML5', 'CSS3', 'GitHub Pages'],
-    deliverable: 'Product Design & Frontend',
-    metadataLine: 'Product Design & Frontend',
-    primaryUrl:
-      'https://www.figma.com/design/y6zMd0K2FrVZKXRf7UlyC3/Abdullah---NACOS-Bootcamp?node-id=0-1&t=bdd5giMYGOveStvD-1',
-    primaryLabel: 'View Prototype',
-    figmaUrl:
-      'https://www.figma.com/design/y6zMd0K2FrVZKXRf7UlyC3/Abdullah---NACOS-Bootcamp?node-id=0-1&t=bdd5giMYGOveStvD-1',
-    imageUrl: '/src/assets/images/project_kopo_showcase_1796400559812.jpg',
-    designTokens: 'Figma · HTML5 · CSS3 · GitHub Pages',
-  },
-  {
-    id: 'shopee',
-    title: 'SHOPEE — E-Commerce Platform UI/UX',
-    date: 'April 2026',
-    category: 'Product Design & UI/UX',
-    featured: false,
-    tagline:
-      'End-to-end mobile commerce user experience featuring streamlined product discovery, cart flows, and checkout screens.',
-    highlights: [
-      'Crafted an end-to-end mobile commerce experience with clear browsing and search hierarchy.',
-      'Designed seamless cart management, seller dashboard views, and multi-step checkout screens.',
-      'Linked interactive prototype flows in Figma for end-to-end usability walkthroughs.',
-    ],
-    stack: ['Figma', 'UI/UX', 'Mobile Flows'],
-    deliverable: 'Figma Prototype',
-    metadataLine: 'UI/UX Case Study · Figma',
-    primaryUrl:
-      'https://www.figma.com/design/TxvSw6rjH8ndz1IidKZVoH/Abdullah---NextGEN?m=auto&t=lsATDflTg2kIeqg9-6',
-    primaryLabel: 'View Figma Prototype',
-    figmaUrl:
-      'https://www.figma.com/design/TxvSw6rjH8ndz1IidKZVoH/Abdullah---NextGEN?m=auto&t=lsATDflTg2kIeqg9-6',
-    imageUrl: '/src/assets/images/project_shopee_showcase_1796400558621.jpg',
-    imageCropClass: 'scale-[1.32] object-[42%_48%]',
-    maskCornerWatermark: true,
-    designTokens: 'Figma · E-Commerce Flows · Mobile Checkout UI',
-  },
-  {
-    id: 'smart-trackboard',
-    title: 'Smart Trackboard — Academic & Productivity Dashboard',
-    date: 'June 2026',
-    category: 'Product Design & UI/UX',
-    featured: false,
-    tagline:
-      'Clean modular dashboard interface designed for tracking coursework, deadlines, and daily student workflows.',
-    highlights: [
-      'Built a cohesive Figma design system and component guide tailored to academic scheduling.',
-      'Organized coursework progress, upcoming deadlines, and focus blocks into clean modular cards.',
-      'Validated intuitive navigation across multi-screen interactive prototype states.',
-    ],
-    stack: ['Figma', 'Design System', 'Dashboard UI'],
-    deliverable: 'Figma Design System',
-    metadataLine: 'UI/UX Design System · Figma',
-    primaryUrl:
-      'https://www.figma.com/design/s50mwKNe3HzZ4hx3VMbEQG/Smart-Trackboard?node-id=0-1&t=lQyrljb7MYottYPH-1',
-    primaryLabel: 'View Figma Prototype',
-    figmaUrl:
-      'https://www.figma.com/design/s50mwKNe3HzZ4hx3VMbEQG/Smart-Trackboard?node-id=0-1&t=lQyrljb7MYottYPH-1',
-    imageUrl: '/src/assets/images/project_trackboard_showcase_1796400560986.jpg',
-    designTokens: 'Figma · Modular Dashboard · Student Productivity',
-  },
-];
+
 
 export const MORE_EXPLORATIONS: ExplorationItem[] = [
   {
