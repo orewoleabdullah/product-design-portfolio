@@ -82,8 +82,9 @@ test('MORE_EXPLORATIONS includes 3 balanced cards (AI/ML, Mobile Applications, F
   assert.deepEqual(aiml.tags, [
     'AI Chatbots',
     'Computer Vision',
-    'Machine Learning',
-    'Python',
+    'Big Data ML (Apache Spark)',
+    'Deep Learning',
+    'MLOps',
   ]);
 
   assert.match(mobile.title, /Mobile Applications/i);
@@ -339,5 +340,106 @@ test('computeActiveProcessCardIndex highlights centered stacked card on mobile a
     computeActiveProcessCardIndex([{ top: 980, height: 260 }], 900),
     null
   );
+});
+
+test('resolveAppRoute resolves /, /projects, and /story routes including trailing slashes', async () => {
+  const { resolveAppRoute } = await import('./portfolioLogic');
+  assert.equal(resolveAppRoute('/'), '/');
+  assert.equal(resolveAppRoute('/projects'), '/projects');
+  assert.equal(resolveAppRoute('/projects/'), '/projects');
+  assert.equal(resolveAppRoute('/story'), '/story');
+  assert.equal(resolveAppRoute('/story/'), '/story');
+  assert.equal(resolveAppRoute('/unknown-path'), '/');
+});
+
+test('computeActiveStoryChapter returns the deepest chapter at or above the activation offset', async () => {
+  const { computeActiveStoryChapter } = await import('./portfolioLogic');
+  const offsets = [
+    { id: 'chapter-introduction', top: -420 },
+    { id: 'chapter-academic-journey', top: 90 },
+    { id: 'chapter-design-development', top: 380 },
+  ];
+  assert.equal(computeActiveStoryChapter(offsets, 160), 'chapter-academic-journey');
+  assert.equal(
+    computeActiveStoryChapter([{ id: 'chapter-introduction', top: 300 }], 160),
+    'chapter-introduction'
+  );
+});
+
+test('Story data defines all 10 chapters, 6 beliefs, closing quote, and excludes omitted entities', async () => {
+  const story = await import('../data/story');
+  assert.equal(story.STORY_CHAPTERS.length, 10);
+  assert.equal(story.STORY_BELIEFS.length, 6);
+  assert.equal(story.STORY_PROJECT_MILESTONES.length, 4);
+  assert.ok(story.STORY_INTRO_PARAGRAPHS[0].includes("I'm Abdullah Maruf Orewole"));
+  assert.ok(story.STORY_CLOSING_QUOTE.quote.includes("I'm not trying to have everything figured out"));
+
+  const serialized = JSON.stringify(story);
+  assert.equal(/campushub|aspire leaders|design network|\btdn\b|markazud/i.test(serialized), false);
+});
+
+test('Site-wide corrections apply cleanly across portfolio and story data', async () => {
+  const story = await import('../data/story');
+
+  const ncdmbHome = ACHIEVEMENT_HIGHLIGHTS.find((item) => item.id === 'ncdmb-essay');
+  assert.ok(ncdmbHome);
+  assert.equal(
+    ncdmbHome.title,
+    'Top 10 Finalist — NCDMB Annual National Undergraduate Essay Competition (10th Edition, 2026)'
+  );
+  assert.ok(
+    ncdmbHome.summary.includes(
+      'Promoting Manufacturing for Sustainable Local Content Development in Nigeria'
+    )
+  );
+  assert.equal(/Impact of 15 Years of Local Content Policy/i.test(ncdmbHome.summary), false);
+
+  const ncdmbStory = story.STORY_COMPETITIONS.find((item) => item.id === 'ncdmb');
+  assert.ok(ncdmbStory);
+  assert.equal(
+    ncdmbStory.title,
+    'Top 10 Finalist — NCDMB Annual National Undergraduate Essay Competition (10th Edition, 2026)'
+  );
+  assert.ok(
+    ncdmbStory.detail.includes(
+      '"Promoting Manufacturing for Sustainable Local Content Development in Nigeria,"'
+    )
+  );
+  assert.equal(/From Local Content to Local Capability/i.test(ncdmbStory.detail), false);
+
+  const fatemsaHome = ACHIEVEMENT_HIGHLIGHTS.find((item) => item.id === 'fatemsa-chargevault');
+  assert.ok(fatemsaHome);
+  assert.equal(fatemsaHome.date, 'July 2026');
+
+  const fatemsaStory = story.STORY_COMPETITIONS.find((item) => item.id === 'fatemsa');
+  assert.ok(fatemsaStory);
+  assert.ok(fatemsaStory.badge.includes('July 2026'));
+
+  const dtaHome = ACHIEVEMENT_HIGHLIGHTS.find((item) => item.id === 'dta-aiml-scholarship');
+  assert.ok(dtaHome);
+  for (const term of ['Apache Spark', 'TensorFlow', 'PyTorch', 'Cloud ML', 'MLOps']) {
+    assert.ok(dtaHome.summary.includes(term), `Missing ${term} in home DTA summary`);
+    assert.ok(
+      story.STORY_AI_PARAGRAPHS[1].includes(term),
+      `Missing ${term} in story AI paragraph`
+    );
+  }
+
+  const frontendCard = SKILL_GROUPS.find((g) => g.id === 'frontend-frameworks');
+  assert.ok(frontendCard);
+  assert.ok(frontendCard.items.some((i) => i.name === 'TypeScript'));
+  assert.ok(MARQUEE_TOP_ROW_NAMES.includes('TypeScript'));
+  assert.ok(story.STORY_LEARNING_STACK.includes('TypeScript'));
+
+  const techcrushHome = COMMUNITY_LEADERSHIP.find((c) => c.id === 'techcrush');
+  assert.ok(techcrushHome);
+  assert.equal(techcrushHome.role, 'TechCrush Campus Innovator');
+
+  const techcrushStory = story.STORY_COMMUNITY_ITEMS.find((c) => c.id === 'techcrush');
+  assert.ok(techcrushStory);
+  assert.equal(techcrushStory.role, 'TechCrush Campus Innovator');
+
+  const combinedText = `${JSON.stringify(ACHIEVEMENT_HIGHLIGHTS)} ${JSON.stringify(COMMUNITY_LEADERSHIP)} ${JSON.stringify(story)}`;
+  assert.equal(/Campus Innovators 14-Day Challenge Participant/i.test(combinedText), false);
 });
 

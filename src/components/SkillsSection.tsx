@@ -55,8 +55,8 @@ export function SkillsSection() {
                 }}
                 className="flex h-full"
               >
-                <div className="glass-surface rounded-[20px] p-6 sm:p-7 md:p-8 w-full h-full flex flex-col justify-between">
-                  <div className="flex items-start gap-3.5 mb-6">
+                <div className="glass-surface rounded-[20px] p-6 sm:p-7 w-full h-full flex flex-col justify-start">
+                  <div className="flex items-start gap-3.5">
                     <div className="w-10 h-10 rounded-xl bg-white/[0.03] border border-white/[0.12] flex items-center justify-center text-[#FF5A1F] shrink-0">
                       <Icon className="w-5 h-5" aria-hidden="true" />
                     </div>
@@ -84,7 +84,7 @@ export function SkillsSection() {
                         },
                       },
                     }}
-                    className="flex flex-wrap gap-2.5"
+                    className="mt-5 flex flex-wrap gap-2.5"
                   >
                     {group.items.map((item) => {
                       const ToolIcon = BRAND_TOOL_ICONS[item.name];

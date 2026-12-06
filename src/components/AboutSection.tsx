@@ -1,5 +1,5 @@
 import React from 'react';
-import { Compass, Sparkles } from 'lucide-react';
+import { ArrowRight, Compass, Sparkles } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { ABOUT_CONTENT, PERSONAL_INFO } from '../data/portfolio';
 import {
@@ -11,7 +11,11 @@ import {
   VIEWPORT_ONCE,
 } from './MotionPrimitives';
 
-export function AboutSection() {
+interface AboutSectionProps {
+  onOpenStory?: () => void;
+}
+
+export function AboutSection({ onOpenStory }: AboutSectionProps) {
   const shouldReduceMotion = useReducedMotion();
   const slideOffset = useResponsiveSlideOffset(18, 12);
 
@@ -67,6 +71,25 @@ export function AboutSection() {
                     {paragraph}
                   </p>
                 ))}
+              </div>
+
+              <div className="mt-6">
+                <a
+                  href="/story"
+                  data-testid="read-full-story-cta"
+                  onClick={(event) => {
+                    if (!onOpenStory) return;
+                    event.preventDefault();
+                    onOpenStory();
+                  }}
+                  className="group inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full border border-white/[0.16] bg-white/[0.02] hover:bg-[#FF5A1F] hover:border-[#FF5A1F] text-xs sm:text-sm font-semibold text-white transition-colors duration-150 ease-out whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
+                >
+                  <span>Read My Full Story</span>
+                  <ArrowRight
+                    className="w-4 h-4 text-[#FF5A1F] group-hover:text-white transition-all duration-150 group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </a>
               </div>
             </div>
 

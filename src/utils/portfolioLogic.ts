@@ -317,3 +317,37 @@ export function computeActiveProcessCardIndex(
   return activeRow[slot]?.index ?? activeRow[0].index;
 }
 
+export type AppRoute = '/' | '/projects' | '/story';
+
+export function resolveAppRoute(pathname: string): AppRoute {
+  const normalized = pathname.trim().replace(/\/+$/, '') || '/';
+  if (normalized === '/projects' || normalized.startsWith('/projects/')) {
+    return '/projects';
+  }
+  if (normalized === '/story' || normalized.startsWith('/story/')) {
+    return '/story';
+  }
+  return '/';
+}
+
+export interface StoryChapterOffset {
+  id: string;
+  top: number;
+}
+
+export function computeActiveStoryChapter(
+  chapters: readonly StoryChapterOffset[],
+  activationOffsetPx = 150
+): string {
+  if (chapters.length === 0) return '';
+  let activeId = chapters[0].id;
+  for (const chapter of chapters) {
+    if (chapter.top <= activationOffsetPx) {
+      activeId = chapter.id;
+    } else {
+      break;
+    }
+  }
+  return activeId;
+}
+

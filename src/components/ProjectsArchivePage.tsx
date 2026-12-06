@@ -186,9 +186,8 @@ export function ProjectsArchivePage({
                         ease: EXPO_EASE,
                       }}
                       whileHover={shouldReduceMotion ? undefined : { y: -3 }}
-                      className="project-card group h-full flex flex-col justify-between overflow-hidden rounded-[20px] border border-white/[0.1] bg-[#0D0D0D] hover:border-[rgba(255,90,31,0.35)] hover:shadow-[0_14px_34px_rgba(0,0,0,0.45)]"
+                      className="project-card group h-full flex flex-col justify-start overflow-hidden rounded-[20px] border border-white/[0.1] bg-[#0D0D0D] hover:border-[rgba(255,90,31,0.35)] hover:shadow-[0_14px_34px_rgba(0,0,0,0.45)]"
                     >
-                      <div>
                         {/* Cover Thumbnail */}
                         <button
                           type="button"
@@ -245,8 +244,9 @@ export function ProjectsArchivePage({
                           )}
                         </button>
 
-                        {/* Card Copy */}
-                        <div className="p-6 pb-4">
+                      {/* Card Body */}
+                      <div className="flex flex-1 flex-col justify-start p-6 sm:p-7">
+                        <div>
                           <p className="project-metadata text-[#FF5A1F]">
                             {formatProjectMetadata(project)}
                           </p>
@@ -256,49 +256,49 @@ export function ProjectsArchivePage({
                           <p className="mt-2 text-sm leading-relaxed text-[#A3A3A3]">
                             {project.summary}
                           </p>
-                        </div>
-                      </div>
 
-                      {/* Tools + Actions Pinned at Bottom */}
-                      <div className="px-6 pb-6 pt-1 space-y-5">
-                        <div className="flex flex-wrap gap-1.5">
-                          {project.tools.map((tool) => (
-                            <span
-                              key={tool}
-                              className="rounded-lg border border-white/[0.08] bg-white/[0.02] px-2.5 py-1 text-[11px] font-mono text-[#A3A3A3] whitespace-nowrap"
+                          <div className="mt-5 flex flex-wrap gap-1.5">
+                            {project.tools.map((tool) => (
+                              <span
+                                key={tool}
+                                className="rounded-lg border border-white/[0.08] bg-white/[0.02] px-2.5 py-1 text-[11px] font-mono text-[#A3A3A3] whitespace-nowrap"
+                              >
+                                {tool}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Actions Pinned at Bottom */}
+                        <div className="mt-auto pt-5">
+                          <div className="flex items-center justify-between gap-3 border-t border-white/[0.1] pt-4">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedProject(project)}
+                              className="project-action-primary cursor-pointer"
                             >
-                              {tool}
-                            </span>
-                          ))}
-                        </div>
+                              {isMultiSlide ? (
+                                <Images className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                              ) : (
+                                <Eye className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                              )}
+                              <span>
+                                {isMultiSlide ? 'View Gallery' : 'View Details'}
+                              </span>
+                            </button>
 
-                        <div className="flex items-center justify-between gap-3 border-t border-white/[0.1] pt-4">
-                          <button
-                            type="button"
-                            onClick={() => setSelectedProject(project)}
-                            className="project-action-primary cursor-pointer"
-                          >
-                            {isMultiSlide ? (
-                              <Images className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                            ) : (
-                              <Eye className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            {project.primaryUrl && (
+                              <a
+                                href={project.primaryUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={`${project.primaryLabel ?? 'Open'} ${project.title}`}
+                                className="inline-flex items-center justify-center w-11 h-11 rounded-full border border-white/[0.14] bg-[#080808] text-[#A3A3A3] hover:border-white/30 hover:text-white transition-colors duration-150 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
+                              >
+                                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                              </a>
                             )}
-                            <span>
-                              {isMultiSlide ? 'View Gallery' : 'View Details'}
-                            </span>
-                          </button>
-
-                          {project.primaryUrl && (
-                            <a
-                              href={project.primaryUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              aria-label={`${project.primaryLabel ?? 'Open'} ${project.title}`}
-                              className="inline-flex items-center justify-center w-11 h-11 rounded-full border border-white/[0.14] bg-[#080808] text-[#A3A3A3] hover:border-white/30 hover:text-white transition-colors duration-150 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
-                            >
-                              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-                            </a>
-                          )}
+                          </div>
                         </div>
                       </div>
                     </motion.article>

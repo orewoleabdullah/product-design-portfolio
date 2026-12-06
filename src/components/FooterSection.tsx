@@ -10,9 +10,14 @@ const WORDMARK_LETTERS = ['a', 'b', 'd', 'u', 'l', 'l', 'a', 'h'] as const;
 interface FooterSectionProps {
   onNavigate?: (sectionId: string) => void;
   onOpenArchive?: () => void;
+  onOpenStory?: () => void;
 }
 
-export function FooterSection({ onNavigate, onOpenArchive }: FooterSectionProps) {
+export function FooterSection({
+  onNavigate,
+  onOpenArchive,
+  onOpenStory,
+}: FooterSectionProps) {
   const [activeTapIndex, setActiveTapIndex] = useState<number | null>(null);
   const wordmarkRef = useRef<HTMLDivElement | null>(null);
   const shouldReduceMotion = useReducedMotion();
@@ -93,6 +98,20 @@ export function FooterSection({ onNavigate, onOpenArchive }: FooterSectionProps)
                     About
                   </a>
                 </li>
+                {onOpenStory && (
+                  <li>
+                    <a
+                      href="/story"
+                      onClick={(event) => {
+                        event.preventDefault();
+                        onOpenStory();
+                      }}
+                      className="text-[#FF5A1F] hover:text-white transition-colors duration-150 ease-out whitespace-nowrap"
+                    >
+                      Full Story →
+                    </a>
+                  </li>
+                )}
                 <li>
                   <a
                     href="#contact-form"

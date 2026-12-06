@@ -98,8 +98,8 @@ export const ABOUT_CONTENT = {
     },
   ],
   currentlyExploring: [
-    'AI/ML Fundamentals',
-    'IBM AI Chatbot Development',
+    'Deep Learning & Computer Vision',
+    'Big Data ML (Apache Spark) & MLOps',
     'Android (Kotlin & Jetpack Compose)',
     'Full-Stack Systems',
   ],
@@ -198,13 +198,14 @@ export const MORE_EXPLORATIONS: ExplorationItem[] = [
     id: 'aiml-practical-systems',
     title: 'AI/ML Exploration — Practical AI & Intelligent Systems',
     description:
-      'Hands-on experimentation building conversational AI workflows, computer vision prototypes, and foundational machine learning models—applying practical AI tools to solve real-world problems.',
+      'Hands-on AI & Machine Learning engineering through the DTA AI/ML Scholarship—building conversational AI workflows, computer vision systems, scalable Apache Spark ML pipelines, deep learning models, and cloud MLOps workflows.',
     metadata: 'Artificial Intelligence · Machine Learning',
     tags: [
       'AI Chatbots',
       'Computer Vision',
-      'Machine Learning',
-      'Python',
+      'Big Data ML (Apache Spark)',
+      'Deep Learning',
+      'MLOps',
     ],
   },
   {
@@ -239,16 +240,17 @@ export const MORE_EXPLORATIONS: ExplorationItem[] = [
 export const ACHIEVEMENT_HIGHLIGHTS: AchievementHighlight[] = [
   {
     id: 'ncdmb-essay',
-    title: 'Top 10 Finalist — NCDMB National Undergraduate Essay Competition',
+    title:
+      'Top 10 Finalist — NCDMB Annual National Undergraduate Essay Competition (10th Edition, 2026)',
     date: 'October 2026',
-    meta: '2026 Edition · National Finalist',
+    meta: '10th Edition · National Finalist',
     summary:
-      'Selected nationwide among the Top 10 finalists in the 10th edition (Impact of 15 Years of Local Content Policy in Nigeria).',
+      'Selected nationwide among the Top 10 finalists with my essay titled "Promoting Manufacturing for Sustainable Local Content Development in Nigeria."',
   },
   {
     id: 'fatemsa-chargevault',
-    title: 'Fatemsa Engineering Challenge — Team Winner',
-    date: 'September 2026',
+    title: 'Fatemsa Engineering Challenge — Team Winner (ChargeVault)',
+    date: 'July 2026',
     meta: 'OAU Engineering · Winner',
     summary:
       'Collaborated on the winning team for ChargeVault (community solar charging station concept).',
@@ -259,7 +261,7 @@ export const ACHIEVEMENT_HIGHLIGHTS: AchievementHighlight[] = [
     date: 'November 2026',
     meta: 'AI/ML Scholar',
     summary:
-      "Selected for the national AI/ML training initiative, completing IBM's AI-powered chatbot development track on Coursera.",
+      'Selected for the Federal Ministry of Education & NESRI DTA AI/ML Scholarship—completing certified tracks in AI-Powered Chatbots and Computer Vision & Image Processing, actively studying Scalable Machine Learning on Big Data with Apache Spark, and progressing through a comprehensive specialization covering Python for Data Science, Deep Learning (TensorFlow, Keras, PyTorch), Cloud ML (AWS, Azure, Google Cloud), Model Serving, and MLOps.',
   },
 ];
 
@@ -273,7 +275,7 @@ export const COMMUNITY_LEADERSHIP: ExperienceItem[] = [
   },
   {
     id: 'techcrush',
-    role: 'Campus Innovators 14-Day Challenge Participant',
+    role: 'TechCrush Campus Innovator',
     organization: 'TechCrush · OAU',
     period: 'Community',
     category: 'Community',

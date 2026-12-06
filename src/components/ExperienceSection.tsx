@@ -125,7 +125,7 @@ function TimelineCard({
       whileInView={{ opacity: 1, x: 0, y: 0 }}
       viewport={VIEWPORT_ONCE}
       transition={{ duration: 0.55, delay: cardDelay, ease: EXPO_EASE }}
-      className="glass-surface rounded-[20px] p-6 sm:p-7 md:p-8 h-full flex flex-col justify-between"
+      className="glass-surface rounded-[20px] p-6 sm:p-7 h-full flex flex-col justify-start"
     >
       <div className="flex items-center gap-3 mb-5">
         <div className="w-9 h-9 rounded-xl bg-white/[0.03] border border-white/[0.12] flex items-center justify-center text-[#FF5A1F] shrink-0">
@@ -237,7 +237,7 @@ export function ExperienceSection() {
                 viewport={VIEWPORT_ONCE}
                 transition={{ ...SPRING_UI, delay: index * 0.07 }}
                 whileHover={shouldReduceMotion ? undefined : { y: -2 }}
-                className="glass-surface rounded-[20px] p-6 sm:p-7 md:p-8 hover:border-[#FF5A1F]/40 h-full flex flex-col justify-between"
+                className="glass-surface rounded-[20px] p-6 sm:p-7 hover:border-[#FF5A1F]/40 h-full flex flex-col justify-start"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3 mb-3.5">
@@ -264,7 +264,7 @@ export function ExperienceSection() {
                     {highlight.title}
                   </h3>
                 </div>
-                <p className="mt-3 text-sm text-[#A3A3A3] leading-relaxed">
+                <p className="mt-4 text-sm text-[#A3A3A3] leading-relaxed">
                   {highlight.summary}
                 </p>
               </motion.article>

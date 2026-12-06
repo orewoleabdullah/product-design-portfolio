@@ -15,6 +15,7 @@ import { ProjectsSection } from './components/ProjectsSection';
 import { SkillsSection } from './components/SkillsSection';
 import { ToolTicker } from './components/ToolTicker';
 import { NAV_LINKS } from './data/portfolio';
+import { type AppRoute, resolveAppRoute } from './utils/portfolioLogic';
 
 const PhysicsPlaygroundSection = lazy(() =>
   import('./components/PhysicsPlaygroundSection').then((m) => ({
@@ -28,15 +29,15 @@ const ProjectsArchivePage = lazy(() =>
   }))
 );
 
-type AppRoute = '/' | '/projects';
-
-function resolveRoute(pathname: string): AppRoute {
-  return pathname.startsWith('/projects') ? '/projects' : '/';
-}
+const StoryPage = lazy(() =>
+  import('./components/StoryPage').then((m) => ({
+    default: m.StoryPage,
+  }))
+);
 
 export default function App() {
   const [route, setRoute] = useState<AppRoute>(() =>
-    typeof window !== 'undefined' ? resolveRoute(window.location.pathname) : '/'
+    typeof window !== 'undefined' ? resolveAppRoute(window.location.pathname) : '/'
   );
   const [activeSection, setActiveSection] = useState<string>('home');
   const nameInputRef = useRef<HTMLInputElement | null>(null);
@@ -46,7 +47,7 @@ export default function App() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const handlePopState = () => {
-      setRoute(resolveRoute(window.location.pathname));
+      setRoute(resolveAppRoute(window.location.pathname));
       if (lenisRef.current) {
         lenisRef.current.scrollTo(0, { immediate: true });
       } else {
@@ -59,10 +60,14 @@ export default function App() {
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
-    document.title =
-      route === '/projects'
-        ? 'Project Gallery & Archive — Abdullah Orewole | OrionDev'
-        : 'Abdullah Orewole — Product Designer & Frontend Developer';
+    if (route === '/projects') {
+      document.title = 'Project Gallery & Archive — Abdullah Orewole | OrionDev';
+    } else if (route === '/story') {
+      document.title =
+        'Beyond the Pixels and Code — The Story of Abdullah Orewole | OrionDev';
+    } else {
+      document.title = 'Abdullah Orewole — Product Designer & Frontend Developer';
+    }
   }, [route]);
 
   useEffect(() => {
@@ -188,6 +193,14 @@ export default function App() {
     scrollToTopImmediate();
   }, [scrollToTopImmediate]);
 
+  const handleOpenStory = useCallback(() => {
+    if (typeof window !== 'undefined' && window.location.pathname !== '/story') {
+      window.history.pushState({}, '', '/story');
+    }
+    setRoute('/story');
+    scrollToTopImmediate();
+  }, [scrollToTopImmediate]);
+
   const handleBackHome = useCallback(
     (sectionId?: string) => {
       if (sectionId) {
@@ -232,13 +245,21 @@ export default function App() {
             onHireMe={handleHireMeFromArchive}
           />
         </Suspense>
+      ) : route === '/story' ? (
+        <Suspense fallback={<div className="min-h-dvh bg-[#080808]" />}>
+          <StoryPage
+            onBackHome={handleBackHome}
+            onOpenArchive={handleOpenArchive}
+            onHireMe={handleHireMeFromArchive}
+          />
+        </Suspense>
       ) : (
         <div className="min-h-dvh flex flex-col bg-[#080808] overflow-x-clip">
           <Navbar activeSection={activeSection} onNavigate={scrollToSection} />
 
           <main className="flex-1">
             <HeroSection onGetToKnowMe={handleGoToStory} />
-            <AboutSection />
+            <AboutSection onOpenStory={handleOpenStory} />
             <SkillsSection />
             <ToolTicker />
             <ProjectsSection onOpenArchive={handleOpenArchive} />
@@ -256,6 +277,7 @@ export default function App() {
           <FooterSection
             onNavigate={scrollToSection}
             onOpenArchive={handleOpenArchive}
+            onOpenStory={handleOpenStory}
           />
         </div>
       )}

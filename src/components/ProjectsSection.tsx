@@ -148,7 +148,7 @@ export function ProjectsSection({ onOpenArchive }: ProjectsSectionProps) {
                 </button>
 
                 {/* Card Body */}
-                <div className="flex flex-1 flex-col justify-between p-6 sm:p-7 md:p-8">
+                <div className="flex flex-1 flex-col justify-start p-6 sm:p-7">
                   <div>
                     <p className="project-metadata">
                       {formatProjectMetadata(project)}
@@ -163,7 +163,7 @@ export function ProjectsSection({ onOpenArchive }: ProjectsSectionProps) {
                     </p>
 
                     {project.highlights && project.highlights.length > 0 && (
-                      <ul className="mt-5 space-y-2 text-xs leading-relaxed text-[#A3A3A3] sm:text-[13px]">
+                      <ul className="mt-4 space-y-2 text-xs leading-relaxed text-[#A3A3A3] sm:text-[13px]">
                         {project.highlights.map((item, idx) => (
                           <li key={idx} className="flex items-start gap-2">
                             <span
@@ -175,9 +175,7 @@ export function ProjectsSection({ onOpenArchive }: ProjectsSectionProps) {
                         ))}
                       </ul>
                     )}
-                  </div>
 
-                  <div>
                     {/* Tools / Stack Strip */}
                     <div className="mt-5 flex flex-wrap gap-2">
                       {project.tools.map((tech) => (
@@ -189,9 +187,11 @@ export function ProjectsSection({ onOpenArchive }: ProjectsSectionProps) {
                         </span>
                       ))}
                     </div>
+                  </div>
 
-                    {/* Actions */}
-                    <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-white/[0.1] pt-5">
+                  {/* Actions pinned cleanly to card bottom */}
+                  <div className="mt-auto pt-5">
+                    <div className="flex flex-wrap items-center gap-3 border-t border-white/[0.1] pt-5">
                       {project.primaryUrl && project.primaryLabel && (
                         <a
                           href={project.primaryUrl}
@@ -307,19 +307,19 @@ export function ProjectsSection({ onOpenArchive }: ProjectsSectionProps) {
                   ease: EXPO_EASE,
                 }}
                 whileHover={shouldReduceMotion ? undefined : { y: -3 }}
-                className="workspace-card h-full flex flex-col justify-between rounded-[20px] border border-white/[0.1] bg-[#0D0D0D] p-6 sm:p-7 hover:border-[rgba(255,90,31,0.35)]"
+                className="workspace-card h-full flex flex-col justify-start rounded-[20px] border border-white/[0.1] bg-[#0D0D0D] p-6 sm:p-7 hover:border-[rgba(255,90,31,0.35)]"
               >
                 <div>
                   <p className="project-metadata text-[#FF5A1F]">
                     {exploration.metadata}
                   </p>
-                  <p className="mt-5 mb-2 font-mono text-xs text-[#FF5A1F]">
+                  <p className="mt-4 mb-2 font-mono text-xs text-[#FF5A1F]">
                     0{index + 1}
                   </p>
                   <h4 className="font-display text-xl font-bold text-white leading-snug">
                     {exploration.title}
                   </h4>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#A3A3A3]">
+                  <p className="mt-3 text-sm leading-relaxed text-[#A3A3A3]">
                     {exploration.description}
                   </p>
                 </div>
@@ -327,7 +327,7 @@ export function ProjectsSection({ onOpenArchive }: ProjectsSectionProps) {
                 {exploration.tags && exploration.tags.length > 0 && (
                   <div
                     data-testid={`exploration-tags-${exploration.id}`}
-                    className="mt-6 flex flex-wrap gap-2"
+                    className="mt-5 flex flex-wrap gap-2"
                   >
                     {exploration.tags.map((tag) => (
                       <span
