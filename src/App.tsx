@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import { MotionConfig } from 'motion/react';
 import { AboutSection } from './components/AboutSection';
@@ -10,13 +10,23 @@ import { FooterSection } from './components/FooterSection';
 import { HeroSection } from './components/HeroSection';
 import { ScrollProgressBar } from './components/MotionPrimitives';
 import { Navbar } from './components/Navbar';
-import { PhysicsPlaygroundSection } from './components/PhysicsPlaygroundSection';
 import { ProcessSection } from './components/ProcessSection';
-import { ProjectsArchivePage } from './components/ProjectsArchivePage';
 import { ProjectsSection } from './components/ProjectsSection';
 import { SkillsSection } from './components/SkillsSection';
 import { ToolTicker } from './components/ToolTicker';
 import { NAV_LINKS } from './data/portfolio';
+
+const PhysicsPlaygroundSection = lazy(() =>
+  import('./components/PhysicsPlaygroundSection').then((m) => ({
+    default: m.PhysicsPlaygroundSection,
+  }))
+);
+
+const ProjectsArchivePage = lazy(() =>
+  import('./components/ProjectsArchivePage').then((m) => ({
+    default: m.ProjectsArchivePage,
+  }))
+);
 
 type AppRoute = '/' | '/projects';
 
@@ -216,10 +226,12 @@ export default function App() {
       <CustomCursor />
 
       {route === '/projects' ? (
-        <ProjectsArchivePage
-          onBackHome={handleBackHome}
-          onHireMe={handleHireMeFromArchive}
-        />
+        <Suspense fallback={<div className="min-h-dvh bg-[#080808]" />}>
+          <ProjectsArchivePage
+            onBackHome={handleBackHome}
+            onHireMe={handleHireMeFromArchive}
+          />
+        </Suspense>
       ) : (
         <div className="min-h-dvh flex flex-col bg-[#080808] overflow-x-clip">
           <Navbar activeSection={activeSection} onNavigate={scrollToSection} />
@@ -234,7 +246,11 @@ export default function App() {
             <ProcessSection />
             <ExperienceSection />
             <ConnectSection nameInputRef={nameInputRef} />
-            <PhysicsPlaygroundSection onSayHi={handleFocusContactForm} />
+            <Suspense
+              fallback={<div id="connect" className="min-h-[85dvh] bg-[#080808]" />}
+            >
+              <PhysicsPlaygroundSection onSayHi={handleFocusContactForm} />
+            </Suspense>
           </main>
 
           <FooterSection

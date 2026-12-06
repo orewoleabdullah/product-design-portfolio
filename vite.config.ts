@@ -9,8 +9,14 @@ const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 const vercelProdOrigin = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()
   ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.trim().replace(/^https?:\/\//, '').replace(/\/+$/, '')}`
   : '';
+const vercelPreviewOrigin = process.env.VERCEL_URL?.trim()
+  ? `https://${process.env.VERCEL_URL.trim().replace(/^https?:\/\//, '').replace(/\/+$/, '')}`
+  : '';
 const configuredAppUrl =
-  process.env.APP_URL?.trim() || vercelProdOrigin || 'https://pd-portfolio-five.vercel.app';
+  process.env.APP_URL?.trim() ||
+  vercelProdOrigin ||
+  vercelPreviewOrigin ||
+  'https://pd-portfolio-five.vercel.app';
 const appUrl = new URL(configuredAppUrl);
 
 if (appUrl.protocol !== 'https:' || appUrl.pathname !== '/' || appUrl.search || appUrl.hash) {
@@ -19,6 +25,24 @@ if (appUrl.protocol !== 'https:' || appUrl.pathname !== '/' || appUrl.search || 
 
 export default defineConfig(() => {
   return {
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: 'vendor-motion',
+                test: /node_modules[\\/](motion|framer-motion|lenis)/,
+              },
+              {
+                name: 'vendor-react',
+                test: /node_modules[\\/](react|react-dom|scheduler)/,
+              },
+            ],
+          },
+        },
+      },
+    },
     plugins: [
       react(),
       tailwindcss(),
