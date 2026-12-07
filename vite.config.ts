@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import {fileURLToPath} from 'url';
@@ -18,6 +19,10 @@ const configuredAppUrl =
   vercelPreviewOrigin ||
   'https://pd-portfolio-five.vercel.app';
 const appUrl = new URL(configuredAppUrl);
+const ogImagePath = path.resolve(projectRoot, 'public/og-image.png');
+const ogImageVersion = fs.existsSync(ogImagePath)
+  ? crypto.createHash('sha256').update(fs.readFileSync(ogImagePath)).digest('hex').slice(0, 12)
+  : '3';
 
 if (appUrl.protocol !== 'https:' || appUrl.pathname !== '/' || appUrl.search || appUrl.hash) {
   throw new Error('APP_URL must be an HTTPS origin without a path, query, or fragment.');
@@ -49,7 +54,7 @@ export default defineConfig(() => {
       {
         name: 'resolve-og-metadata',
         transformIndexHtml(html) {
-          const socialImageUrl = `${appUrl.origin}/og-image.png?v=3`;
+          const socialImageUrl = `${appUrl.origin}/og-image.png?v=${ogImageVersion}`;
           const updatedHtml = html.replace(
             /content="\/og-image\.png(?:\?[^"]*)?"/g,
             `content="${socialImageUrl}"`,

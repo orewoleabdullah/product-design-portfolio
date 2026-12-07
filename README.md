@@ -43,7 +43,7 @@ Vite serves the app at `http://localhost:3000`.
 | `npm run build` | Create the production build in `dist/` |
 | `npm run preview` | Preview the production build locally |
 | `npm run lint` | Run the TypeScript check |
-| `npx tsx --test src/utils/portfolioLogic.test.ts` | Run the portfolio logic tests |
+| `npm test` | Run the portfolio logic tests |
 
 ## Content and assets
 
